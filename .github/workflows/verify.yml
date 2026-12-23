@@ -21,3 +21,18 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r app/requirements.txt pytest
       - run: python -m pytest -q
+      - name: Build PayLite container
+        run: docker build --tag paylite-lab:ci ./app
+      - name: Smoke-test receipt service inside the container
+        shell: bash
+        run: |
+          container=$(docker run --detach paylite-lab:ci)
+          trap 'docker rm --force "$container" >/dev/null' EXIT
+          for attempt in {1..15}; do
+            if docker exec "$container" python -c 'import json, urllib.request as http; assert json.load(http.urlopen("http://127.0.0.1:8080/health", timeout=2)) == {"status": "ok"}'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs "$container"
+          exit 1

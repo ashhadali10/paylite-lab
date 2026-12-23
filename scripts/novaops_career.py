@@ -10,6 +10,7 @@ COMPETENCIES = [
     ("Compliance aur Audit", "PayLite control se audit evidence tak trace banana", "NIST, CIS, ISO/IEC 27001, NIS2 aur EU CRA ki scope research", "NP-303", "Control source, version, owner, exception aur remediation record", "Applicable scope aur evidence coverage ko reviewer confirm kare."),
     ("AI aur Security Engineering", "Sanitized alerts par AI-assisted triage review karna", "RAG, prompt injection defenses, limited tool access, evaluation aur human approval", "AI-01, NP-401, NP-402", "Sanitized input, expected result, errors aur human sign-off", "Local synthetic inputs se defense aur limitations evaluate karein."),
     ("Communication aur Professional Practice", "Developer aur manager ko decision handoff karna", "People/Process/Technology assessment, Security Champions, trade-offs, ownership aur optional German/English executive brief", "NP-305, NP-501, NP-502", "Support update, PR-style note aur cloud rollout handoff", "Peer check kare ke rationale, next action aur owner clear hain."),
+    ("Linux Systems aur Bare-Metal Security", "Bare-metal fleet par security controls build aur operate karna", "Linux kernel, host hardening, tenant isolation (namespaces, cgroups, KVM, Firecracker), eBPF runtime monitoring, storage access controls, NIST SP 800-88 secure deletion, Go/Rust/C/C++ systems programming aur agent-driven development", "SYS-101, SYS-102, SYS-103, SYS-104, SYS-105", "Hardening baseline, isolation decision record, detection plan, secure deletion evidence aur agent-review record", "Har control ka security, reliability aur usability par effect defend karein."),
 ]
 
 TRIAGE = [
@@ -33,4 +34,9 @@ RESOURCES = [
     ("AWS IAM policies", "Principal, action, resource aur additional policy layers samjhein.", "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"),
     ("NIST CSF 2.0", "Planned audit mission mein risk outcomes aur evidence organize karne ki reading.", "https://www.nist.gov/cyberframework"),
     ("OWASP GenAI Security Project", "Planned AI mission ke liye 2025 LLM risk categories aur mitigations.", "https://genai.owasp.org/llm-top-10/"),
+    ("Firecracker security", "MicroVM isolation model, design choices aur security boundaries ka official documentation.", "https://firecracker-microvm.github.io/docs/security-design/"),
+    ("Linux kernel namespaces", "Kernel namespaces aur cgroups ke isolation primitives ki manpage reference.", "https://man7.org/linux/man-pages/man7/namespaces.7.html"),
+    ("eBPF documentation", "eBPF se kernel-level observability aur runtime security monitoring ki foundation.", "https://ebpf.io/what-is-ebpf/"),
+    ("NIST SP 800-88", "Media sanitization aur secure data deletion ka official guideline.", "https://csrc.nist.gov/pubs/sp/800/88/r1/final"),
+    ("AWS security audit logging", "CloudTrail, IAM aur networking controls ke saath AWS control plane ka audit review.", "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"),
 ]

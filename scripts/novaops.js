@@ -158,7 +158,13 @@ function lessonStep(step, index, mission) {
 function missionPanel(m) {
     const pane = node("article", null, {id: m.id, class: "mission", tabindex: "-1"});
     const task = state.career.tasks.find(item => item.id === m.id);
-    pane.append(link("← Security Labs", "#tickets"));
+    pane.append(link("← Mera safar", "#today"));
+    if (m.id === "NP-101") {
+        pane.append(detail("Bunyaad · Linux mein source file kaise parhein?",
+            "Repo ki directory mein pwd se apni jagah dekhein. ls -l app se files aur permissions dekhein. r ka matlab read aur w ka matlab write hai. app/app.py mein request handler dhoondhein aur note karein ke user ka input kis function tak jata hai."),
+            detail("Penetration testing ki report kaise review karein?",
+            "Scope yani test ki manzoor shuda hadd. Receipt review mein dekhein ke report kis feature aur kis version ka zikr karti hai. Expected aur observed result alag likhein. Fix ke baad team se usi case ka retest evidence maangein."));
+    }
     const intro = node("div", null, {class: "mission-intro"});
     intro.append(node("p", areaFor(task).title + " · " + m.id, {class: "path-eyebrow"}),
         node("h2", m.title),
@@ -220,7 +226,7 @@ function missionPanel(m) {
         const next = nextTask();
         if (result.kind === "done" && next && next.task.id !== task.id) {
             savedState.append(node("a", "Agla qadam → " + next.task.title, {href: taskPath(next.task), class: "primary-link"}));
-        } else if (result.kind === "done") savedState.append(link("Meri taraqqi dekhein →", "#evidence"));
+        } else if (result.kind === "done") savedState.append(link("Apna safar dekhein →", "#today"));
     });
     pane.append(form);
     return pane;
@@ -370,19 +376,54 @@ function renderReferenceMaterial() {
     if (!archive.childElementCount) archive.append(node("p", "Is workspace mein abhi koi purana saved kaam nahi mila."));
 }
 
+function workbookPanel(task) {
+    const [term, context, exercise] = state.workbooks[task.id];
+    const panel = node("article", null, {id:task.id, class:"mission", tabindex:"-1"});
+    panel.append(link("← Mera safar", "#today"), node("p", "Likhi hui mashq · Manual review", {class:"path-eyebrow"}),
+        node("h2", task.title), node("h3", term), node("p", context),
+        node("h3", "Aap ka kaam"), node("p", exercise), detail("Kya jama karein?", task.evidence));
+    const form = node("form");
+    const field = node("label", "Apna jawab aur evidence");
+    const input = node("textarea", null, {name:"evidence", maxlength:"10000", required:""});
+    const saved = record("mission", task.id);
+    input.value = saved.evidence || "";
+    field.append(input);
+    const feedback = node("div", "", {role:"status"});
+    const draft = node("button", "Ab tak ka kaam save karein", {type:"button"});
+    async function storeAnswer(status) {
+        state.records["mission:" + task.id] = await save("mission", {mission:task.id, status, evidence:input.value});
+        renderOverview();
+        feedback.replaceChildren(node("p", status === "In progress" ? "Kaam save ho gaya." : "Jawab jama ho gaya. Is ki tasdeeq manual review se hogi."));
+        const next = nextTask();
+        if (status !== "In progress") feedback.append(link(next ? "Agla qadam · " + next.task.title : "Apna safar dekhein", next ? taskPath(next.task) : "#today"));
+    }
+    draft.onclick = () => action(draft, () => storeAnswer("In progress"));
+    form.append(field, draft, node("button", "Review ke liye jama karein", {type:"submit"}), feedback);
+    submit(form, () => storeAnswer("Manual review required"));
+    panel.append(form);
+    return panel;
+}
+
 function showLocation() {
     const hash = location.hash.slice(1);
     const lab = state.simulations.find(item => item.id === hash);
     const areaLink = state.career.areas.find(area => hash === "area-" + area.id);
     const handoff = Object.hasOwn(state.handoffs, hash);
-    const active = state.missions.find(m => m.id === hash)?.id || (hash === "triage" ? "NP-102" : null);
+    const workbook = state.workbooks?.[hash];
+    const active = workbook ? hash : state.missions.find(m => m.id === hash)?.id || (hash === "triage" ? "NP-102" : null);
     const groups = {learn: "today", glossary: "roadmap", review: "evidence", archive: "evidence",
         today: "today", tickets: "tickets", roadmap: "roadmap", evidence: "evidence", "career-role": "evidence"};
     const section = lab || handoff || active || areaLink ? "tickets" : hash.startsWith("path-") ? "roadmap" : groups[hash] || "today";
     for (const view of ["today", "roadmap", "tickets", "evidence"]) byId("view-" + view).hidden = view !== section;
     for (const mission of state.missions) byId(mission.id).hidden = mission.id !== active;
+    for (const id of Object.keys(state.workbooks || {})) byId(id).hidden = id !== active;
     byId("simulation").hidden = !lab;
     byId("handoff").hidden = !handoff;
+    const position = hash === "triage" ? "TRIAGE" : hash;
+    if (active || lab || handoff) {
+        try { localStorage.setItem("novaops-track-position", position); } catch {}
+    }
+    if (section === "today") renderCareer();
     if (active) selectedArea = areaFor(state.career.tasks.find(task => task.id === active)).id;
     if (lab || handoff) selectedArea = areaFor(state.career.tasks.find(task => task.id === hash)).id;
     if (areaLink) {
@@ -412,6 +453,7 @@ function init() {
         event.preventDefault();
         byId("main").focus();
     });
+    for (const [term, meaning] of Object.entries(state.glossary)) byId("track-words").append(node("dt", term), node("dd", meaning));
     initCareerRole();
     renderOverview();
     renderReferenceMaterial();
@@ -419,6 +461,7 @@ function init() {
         byId("missions").append(missionPanel(m));
         byId("cards").append(recallCard(m));
     }
+    for (const task of state.career.tasks.filter(task => state.workbooks?.[task.id])) byId("missions").append(workbookPanel(task));
     const prefs = byId("preferences");
     for (const [key, value] of Object.entries(record("preferences"))) {
         if (prefs.elements.namedItem(key)) prefs.elements.namedItem(key).value = value;

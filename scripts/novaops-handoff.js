@@ -185,8 +185,7 @@ function buildHandoff(ticket) {
             submit(form, data => update("signoff", data, signoffError));
             actionPanel.append(form);
         } else if (progress.signoff) {
-            const nextId = {"NP-201": "NP-202", "NP-202": consultingRole() ? "NP-304" : "NP-303", "NP-304": "NP-305"}[ticket.id];
-            const next = state.career.tasks.find(task => task.id === nextId);
+            const next = nextTask()?.task;
             const accepted = progress.signoff.outcome === "accept";
             actionPanel.append(node("p", accepted ? "Aap ka local review handoff save ho gaya." : "Aap ki changes request save ho gayi.", {class: "result"}));
             if (!accepted) {
@@ -198,11 +197,11 @@ function buildHandoff(ticket) {
                 submit(correction, data => update("signoff", {...data, outcome: "accept"}, fail));
                 actionPanel.append(correction);
             } else if (next) actionPanel.append(node("a", "Agla · " + next.title + " →", {href: taskPath(next), class: "primary-link"}));
-            else actionPanel.append(node("a", "Evidence aur taraqqi dekhein →", {href: "#evidence", class: "primary-link"}));
+            else actionPanel.append(node("a", "Apna safar dekhein →", {href: "#today", class: "primary-link"}));
         }
     }
     columns.append(brief, notes, work, actionPanel);
-    root.replaceChildren(link("← Security Labs", "#tickets"), mast, columns);
+    root.replaceChildren(link("← Mera safar", "#today"), mast, columns);
 }
 
 async function renderHandoff(id, focus = false) {
@@ -218,6 +217,6 @@ async function renderHandoff(id, focus = false) {
         if (sequence !== reviewRequest || location.hash !== "#" + id) return;
         const retry = node("button", "Dobara kholein", {type: "button"});
         retry.addEventListener("click", () => renderHandoff(id, true));
-        root.replaceChildren(link("← Security Labs", "#tickets"), node("p", error.message, {role: "alert"}), retry);
+        root.replaceChildren(link("← Mera safar", "#today"), node("p", error.message, {role: "alert"}), retry);
     }
 }

@@ -9,6 +9,7 @@ from scripts.academy import connect, now, overview as academy_overview
 from scripts.novaops_career import COMPETENCIES, RESOURCES, TRIAGE
 from scripts.novaops_content import GLOSSARY, MISSIONS, PLACEMENT, ROADMAP
 
+from scripts.novaops_workbooks import WORKBOOKS
 from scripts.novaops_lessons import LESSONS
 from scripts.novaops_sim import CASES, advance, public_cases
 from scripts.novaops_paths import ROLES, career_catalog
@@ -39,7 +40,7 @@ def overview():
     return {
         "missions": [{**mission, "lesson": LESSONS[mission["id"]]} for mission in MISSIONS], "roadmap": roadmap, "glossary": GLOSSARY,
         "placement": [question[:3] for question in PLACEMENT], "records": records,
-        "checks": CHECKS, "statuses": sorted(STATUSES),
+        "workbooks": WORKBOOKS, "checks": CHECKS, "statuses": sorted(STATUSES),
         "competencies": COMPETENCIES, "resources": RESOURCES,
         "triage": [{key: row[key] for key in ("id", "title", "source", "signal")} for row in TRIAGE],
         "academy": academy_overview(), "simulations": public_cases(),
@@ -166,7 +167,7 @@ def save(action, body):
     if action == "simulation":
         return save_simulation(field(body, "case", 20), body)
     mission = field(body, "mission", 20)
-    if action in {"mission", "check", "recall"} and mission not in IDS:
+    if action in {"mission", "check", "recall"} and mission not in IDS and not (action == "mission" and mission in WORKBOOKS):
         raise ValueError("Mission nahi mila")
     key = f"{action}:{mission}" if action in {"mission", "check", "recall"} else action
     if action == "role":

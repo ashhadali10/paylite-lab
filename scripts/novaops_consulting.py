@@ -63,6 +63,16 @@ MODULES = {
                "Pilot charter, success measures aur executive recommendation.", "Scenario checks pilot capacity aur success measures assess karte hain. Written brief manual review mein jata hai."),
     "NP-601": (("executive", "standards", "assessment"), "Proposal, assessment, verified control aur leadership decision ko sanitized client pack mein jorein.",
                "Proposed executive summary, evidence index aur follow-up owner.", "Future panel review recommendation ko evidence, priority aur residual risk se trace karega."),
+    "SYS-101": (("architecture", "standards"), "Client fleet ka host hardening baseline review karein. Har control ka reliability aur usability par effect separate note karein.",
+                "Hardening checklist, prioritized risks aur rollback owner.", "Checklist item ko observed system state aur specific risk se link karein."),
+    "SYS-102": (("architecture", "cloud"), "Multi-tenant platform ke liye isolation model recommend karein. Namespaces, cgroups, KVM aur Firecracker ki boundaries aur costs compare karein.",
+                "Isolation decision record aur threat-model snippet.", "Recommended primitive ki security boundary aur escape surface defend karein."),
+    "SYS-103": (("testing", "architecture"), "Runtime monitoring ke liye eBPF-based detection plan likhein. Suspicious behavior, data source aur tuning budget specify karein.",
+                "Detection plan, example trace aur false-positive guardrail.", "Observation aur inference ko alag rakhein aur alert validation ka owner dein."),
+    "SYS-104": (("standards", "cloud"), "Storage access controls aur secure deletion requirement design review mein cover karein. NIST SP 800-88 scope media aur encryption state ke saath cite karein.",
+                "Tenant access map, deletion procedure aur verification evidence.", "Deletion claim ki scope media type aur crypto erasure ke hisaab se narrow karein."),
+    "SYS-105": (("testing", "standards"), "Systems code (Go, Rust, C, C++) ka security review checklist banayein. Agent-generated changes ka diff, tests aur security validation alag evidence karein.",
+                "Review checklist, fuzzing plan aur agent-review record.", "Memory safety, parsing aur error handling ke liye concrete checks likhein."),
 }
 
 

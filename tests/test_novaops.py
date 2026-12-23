@@ -42,8 +42,10 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
     try:
         status, page = call("/novaops")
         assert status == 200
+        nav = page.split(b"<nav ", 1)[1].split(b"</nav>", 1)[0]
+        assert nav.count(b"<a ") == 1 and b'href="#today"' in nav
+        assert b'id="track-levels"' in page
         for anchor in (b"today", b"tickets", b"roadmap", b"evidence"):
-            assert b'href="#' + anchor + b'"' in page
             assert b'id="' + anchor + b'"' in page
         assert call("/")[1] == page
         for route in ("/archive/northstar", "/academy", "/guide", "/novaops.js", "/novaops-console.js", "/novaops-handoff.js", "/novaops-career.js", "/novaops.css", "/novaops-operations.webp"):
@@ -230,13 +232,20 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         career = state["career"]
         assert state["records"]["role"]["id"] == "consultant"
         assert [level["id"] for level in career["levels"]] == ["junior", "engineer", "senior", "professional"]
-        assert len(career["areas"]) == 9
-        assert len(career["roles"]) == 10
+        assert len(career["areas"]) == 10
+        assert len(career["roles"]) == 11
         assert career["consulting"]["role"] == "consultant"
+        assert career["systems"]["role"] == "systems"
+        assert len(career["systems"]["capabilities"]) == 8
         assert len(career["consulting"]["capabilities"]) == 8
         assert {task["id"] for task in career["tasks"] if task["available"]} == {
             "NP-101", "NP-102", "NP-103", "NP-201", "NP-202", "NP-204", "NP-301", "NP-303", "NP-304", "NP-305", "NP-502", "IR-07", "REL-12", "AI-01", "TRIAGE"
         }
+        assert set(state["workbooks"]) == {task["id"] for task in career["tasks"] if not task["available"]}
+        assert call("mission", {"mission": "SYS-101", "status": "Manual review required"})[0] == 400
+        assert call("mission", {"mission": "SYS-101", "status": "In progress", "evidence": "File owner review"})[0] == 200
+        assert call("/api/novaops")[1]["records"]["mission:SYS-101"]["evidence"] == "File owner review"
+        state = call("/api/novaops")[1]
         task_ids = [task["id"] for task in career["tasks"]]
         assert len(task_ids) == len(set(task_ids))
         skills = {entry[0] for entry in career["consulting"]["capabilities"]}
@@ -251,7 +260,7 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
                 assert "expected" not in stage and "required" not in stage
                 assert all("feedback" not in choice for choice in stage["options"])
         assert state["records"]["sim:REL-12"]["complete"]
-        assert len(state["competencies"]) == 9
+        assert len(state["competencies"]) == 10
         assert all("decision" not in alert and "feedback" not in alert for alert in state["triage"])
         assert state["records"]["triage"]["results"][2]["reason"] == answers[2]["reason"]
         assert next(t for t in state["academy"]["tickets"] if t["id"] == "DEV-102")["note"] == "Existing academy note"

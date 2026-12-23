@@ -1,6 +1,7 @@
 """One curriculum organized independently by responsibility and learning level."""
 
 from scripts.novaops_consulting import PROFILE, consulting_note
+from scripts.novaops_systems import MODULES as SYSTEMS_MODULES, PROFILE as SYSTEMS_PROFILE
 
 AREAS = [
     ("appsec", "Application Security Labs", "Source review, threat model, API boundaries aur regression evidence.", "Secure SDLC, Java, JavaScript, TypeScript, microservices, event-driven systems, third-party reviews aur secure defaults."),
@@ -12,6 +13,7 @@ AREAS = [
     ("ops", "Security Operations Labs", "Triage, containment, monitoring aur incident recovery.", "Runbooks, detections, alert tuning, on-call, postmortem, break-glass, disaster recovery aur production access."),
     ("audit", "Compliance aur Audit Labs", "Control ko testable evidence aur owner se jorein.", "NIST, CIS, ISO/IEC 27001, PCI DSS, NIS2, EU CRA, framework aur regulation ka farq, scope, exception aur audit trail."),
     ("practice", "Professional Practice Labs", "Risk samjhayein, trade-offs compare karein aur portfolio evidence rakhein.", "Developer partnership, concise executive updates, ADR, FinOps, recovery report, Security Champions, German aur English management briefs aur stakeholder communication."),
+    ("systems", "Linux Systems Security Labs", "Bare-metal host hardening, tenant isolation, eBPF monitoring aur secure storage.", "Linux kernel, namespaces, cgroups, KVM, Firecracker, seccomp, AppArmor, SELinux, eBPF, Falco, host networking, storage access controls, NIST SP 800-88 secure deletion, Go, Rust, C, C++, agent-driven development aur secure defaults."),
 ]
 
 ROLES = [
@@ -25,6 +27,7 @@ ROLES = [
     ("product", "Product Security / Vulnerability Management Engineer", ("tooling", "appsec", "devsecops", "practice")),
     ("platform", "Cloud Infrastructure / Platform Engineer", ("cloud", "containers", "devsecops", "ops", "practice")),
     ("ai", "AI Security Engineer", ("ai", "appsec", "ops", "practice")),
+    ("systems", "Systems Security Engineer", ("systems", "cloud", "ops", "containers", "devsecops", "ai", "practice")),
 ]
 
 LEVELS = [
@@ -57,12 +60,18 @@ TASKS = [
     ("NP-501", "professional", "practice", "Cost, risk aur reliability ka faisla", "Simulated cost options compare karke executive recommendation likhein.", "ADR, assumed costs aur two-minute manager update.", ("IR-07", "NP-303")),
     ("NP-502", "professional", "practice", "Security Champions aur leadership brief", "Protected time aur outcome metrics ke saath two-team pilot recommend karein.", "Pilot charter, KPI baseline aur management decision request.", ("NP-305",)),
     ("NP-601", "professional", "practice", "NovaPay capstone defend karein", "Approved change se postmortem aur risk handoff tak evidence jorein.", "Sanitized portfolio aur reviewer ke sawalon ka jawab.", ("NP-303", "NP-402", "NP-501", "NP-502")),
+    ("SYS-101", "junior", "systems", "Linux host ka security baseline", "SSH, kernel parameters, services aur file permissions review karke risks prioritize karein.", "Hardening checklist, prioritized findings aur rollback note.", ()),
+    ("SYS-102", "engineer", "systems", "Tenant isolation ka design review", "Namespaces, cgroups, KVM aur Firecracker ki security boundaries compare karke isolation model defend karein.", "Isolation decision record, threat-model snippet aur tradeoff rationale.", ("SYS-101", "NP-103")),
+    ("SYS-103", "engineer", "systems", "eBPF se runtime security monitoring", "Process, file aur network activity observe karke suspicious behavior ka detection plan banayein.", "Detection plan, example trace aur false-positive tuning note.", ("SYS-102", "IR-07")),
+    ("SYS-104", "senior", "systems", "Storage access controls aur secure deletion", "Tenant storage isolation map karein aur NIST SP 800-88 secure deletion requirement design mein jorein.", "Access map, deletion procedure aur verification evidence.", ("SYS-103", "NP-301")),
+    ("SYS-105", "professional", "systems", "Systems code ka security review aur agent validation", "Go, Rust, C ya C++ code review checklist, fuzz plan aur agent-generated change ka security validation likhein.", "Review checklist, fuzz plan aur agent-review record.", ("SYS-104", "AI-01")),
 ]
 
 
 def career_catalog(ready):
     return {
         "consulting": PROFILE,
+        "systems": SYSTEMS_PROFILE,
         "areas": [dict(zip(("id", "title", "summary", "topics"), row)) for row in AREAS],
         "roles": [dict(zip(("id", "title", "areas"), row)) for row in ROLES],
         "levels": [dict(zip(("id", "title", "summary"), row)) for row in LEVELS],

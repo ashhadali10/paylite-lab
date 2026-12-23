@@ -43,7 +43,7 @@ LESSONS = {
             "Prediction pehle likhne se aap test ke green signal ko blindly accept karne ke bajaye check ka scope samajhte hain.",
             "Test file mein selected test ki assertion parhein. Apni predicted status aur response body likhein. Phir command run karein. Observed assertion ko prediction se compare karein.",
             "Starter repo mein ek health test pass hona chahiye. Deselected tests is command ka hissa nahi hain. Agar body assert nahi hoti to body ko runtime verified mark na karein.",
-            "Flask ya pytest missing ho to README ka optional venv setup use karein. Agar setup available nahi, source evidence save karein aur runtime result skipped mark karein.",
+            "Agar .venv, Flask ya pytest available nahi, source evidence save karein aur runtime result ko skipped likhein.",
             "Predicted result, observed test result, assertion scope aur skipped reason agar applicable ho.",
             ".venv/bin/python -m pytest -q tests/test_app.py -k health",
             "-m pytest active virtual environment se module chalata hai. -q compact output deta hai. -k health matching test names select karta hai.",

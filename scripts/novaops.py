@@ -9,6 +9,7 @@ from scripts.academy import connect, now, overview as academy_overview
 from scripts.novaops_career import COMPETENCIES, RESOURCES, TRIAGE
 from scripts.novaops_content import GLOSSARY, MISSIONS, PLACEMENT, ROADMAP
 
+from scripts.novaops_briefs import BRIEFS, FIRST_COMMANDS
 from scripts.novaops_workbooks import WORKBOOKS
 from scripts.novaops_lessons import LESSONS
 from scripts.novaops_sim import CASES, advance, public_cases
@@ -40,7 +41,7 @@ def overview():
     return {
         "missions": [{**mission, "lesson": LESSONS[mission["id"]]} for mission in MISSIONS], "roadmap": roadmap, "glossary": GLOSSARY,
         "placement": [question[:3] for question in PLACEMENT], "records": records,
-        "workbooks": WORKBOOKS, "checks": CHECKS, "statuses": sorted(STATUSES),
+        "briefs": BRIEFS, "first_commands": FIRST_COMMANDS, "workbooks": WORKBOOKS, "checks": CHECKS, "statuses": sorted(STATUSES),
         "competencies": COMPETENCIES, "resources": RESOURCES,
         "triage": [{key: row[key] for key in ("id", "title", "source", "signal")} for row in TRIAGE],
         "academy": academy_overview(), "simulations": public_cases(),

@@ -248,6 +248,9 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         state = call("/api/novaops")[1]
         task_ids = [task["id"] for task in career["tasks"]]
         assert len(task_ids) == len(set(task_ids))
+        assert set(state["briefs"]) == set(task_ids)
+        assert all(len(brief) == 7 and all(brief) for brief in state["briefs"].values())
+        assert state["first_commands"]["SYS-101"][0] == "ls -l app/app.py"
         skills = {entry[0] for entry in career["consulting"]["capabilities"]}
         for index, task in enumerate(career["tasks"]):
             assert task["task"] and task["evidence"]

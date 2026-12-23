@@ -131,6 +131,31 @@ function commandBox(command, mission) {
     return box;
 }
 
+function learningBrief(id) {
+    const [role, prerequisite, prior, concept, first, followup, evidence] = state.briefs[id];
+    const task = state.career.tasks.find(task => task.id === id);
+    const panel = node("section", null, {class: "surface learning-brief"});
+    const background = detail("Pichlay kaam se talluq aur zaroori concept", prior);
+    background.append(node("p", concept));
+    panel.append(node("h2", "Is qadam mein kya karna hai"), node("p", role, {class: "path-eyebrow"}),
+        node("h3", "Maqsad"), node("p", task.task),
+        node("h3", "Shuru karne se pehle"), node("p", prerequisite),
+        background);
+    const steps = node("ol");
+    const step = node("li");
+    step.append(node("strong", "Pehla kaam"), node("p", first));
+    const command = state.first_commands[id];
+    if (command) step.append(commandBox(command[0], id), node("p", command[1]));
+    else step.append(node("p", "Yeh qadam browser ya apne notes mein karein. Terminal command darkaar nahi.", {class: "meta"}));
+    const follow = node("li");
+    follow.append(node("strong", "Phir kya karein"), node("p", followup));
+    const proof = node("li");
+    proof.append(node("strong", "Kaam kab jama karna hai"), node("p", evidence));
+    steps.append(step, follow, proof);
+    panel.append(steps);
+    return panel;
+}
+
 function lessonStep(step, index, mission) {
     const panel = node("details", null, {class: "work-step"});
     panel.open = index === 0 || record("preferences").mode === "deep";
@@ -159,12 +184,6 @@ function missionPanel(m) {
     const pane = node("article", null, {id: m.id, class: "mission", tabindex: "-1"});
     const task = state.career.tasks.find(item => item.id === m.id);
     pane.append(link("← Mera safar", "#today"));
-    if (m.id === "NP-101") {
-        pane.append(detail("Bunyaad · Linux mein source file kaise parhein?",
-            "Repo ki directory mein pwd se apni jagah dekhein. ls -l app se files aur permissions dekhein. r ka matlab read aur w ka matlab write hai. app/app.py mein request handler dhoondhein aur note karein ke user ka input kis function tak jata hai."),
-            detail("Penetration testing ki report kaise review karein?",
-            "Scope yani test ki manzoor shuda hadd. Receipt review mein dekhein ke report kis feature aur kis version ka zikr karti hai. Expected aur observed result alag likhein. Fix ke baad team se usi case ka retest evidence maangein."));
-    }
     const intro = node("div", null, {class: "mission-intro"});
     intro.append(node("p", areaFor(task).title + " · " + m.id, {class: "path-eyebrow"}),
         node("h2", m.title),
@@ -173,7 +192,7 @@ function missionPanel(m) {
         node("p", m.safety), node("p", "Jama karne ka kaam · " + task.evidence, {class: "brief-proof"}));
     const job = state.competencies.filter(row => row[3].split(", ").includes(m.id));
     intro.append(detail("Job mein kahan kaam aata hai", job.map(row => row[1]).join(". ")));
-    pane.append(intro, consultingPanel(m.id), node("h4", "Kaam ke marhalay"));
+    pane.append(intro, learningBrief(m.id), consultingPanel(m.id), node("h4", "Kaam ke marhalay"));
     m.lesson.forEach((step, index) => pane.append(lessonStep(step, index, m.id)));
     for (const [label, key] of [["System ka naqsha", "architecture"], ["Zaroori concepts", "concepts"],
         ["Risk ki misaal", "risk"], ["Masla aaye to", "troubleshooting"], ["Kaam ka check", "verification"],
@@ -269,7 +288,7 @@ function renderScore() {
 
 function triagePanel() {
     const panel = node("section", null, {id: "triage", class: "surface"});
-    panel.append(node("h4", "Scanner report ki jaanch"),
+    panel.append(node("h3", "Scanner report ki jaanch"), learningBrief("TRIAGE"),
         node("p", "Yeh teen synthetic alerts hain. Har alert ke liye action aur apna reason likhein. Tool ka severity label akela release decision ke liye kaafi nahi."),
         consultingPanel("TRIAGE"));
     const form = node("form");
@@ -303,6 +322,10 @@ function triagePanel() {
         state.records.triage = await save("triage", {answers});
         feedback();
         renderOverview();
+        const next = nextTask();
+        if (waypoint(state.career.tasks.find(task => task.id === "TRIAGE")).kind === "done" && next) {
+            output.append(link("Agla qadam → " + next.task.title, taskPath(next.task)));
+        }
     });
     feedback();
     panel.append(form);
@@ -380,7 +403,7 @@ function workbookPanel(task) {
     const [term, context, exercise] = state.workbooks[task.id];
     const panel = node("article", null, {id:task.id, class:"mission", tabindex:"-1"});
     panel.append(link("← Mera safar", "#today"), node("p", "Likhi hui mashq · Manual review", {class:"path-eyebrow"}),
-        node("h2", task.title), node("h3", term), node("p", context),
+        node("h2", task.title), learningBrief(task.id), node("h3", term), node("p", context),
         node("h3", "Aap ka kaam"), node("p", exercise), detail("Kya jama karein?", task.evidence));
     const form = node("form");
     const field = node("label", "Apna jawab aur evidence");

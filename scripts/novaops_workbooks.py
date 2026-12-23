@@ -1,7 +1,7 @@
 """Local design-review exercises. Submissions require human review."""
 
 WORKBOOKS = {
-    "SYS-101": ("Linux file permissions", "PayLite ka service account config parh sakta hai. Release team chahti hai ke sirf deploy owner usay badal sake.", "Repo mein ls -l app/app.py chalayein. Owner, group aur doosray users ki read/write permissions parhein. Apni observation aur production ke liye zaroori policy alag likhein."),
+    "SYS-101": ("Linux file permissions", "PayLite ka service account config parh sakta hai. Release team chahti hai ke sirf deploy owner usay badal sake.", "Upar wali listing se owner, group aur doosray users ki read/write permissions note karein. Apni observation aur production ke liye zaroori policy alag likhein."),
     "SYS-102": ("Isolation boundary", "Do tenants aik host share karte hain. Namespace process ki nazar mehdood karta hai aur cgroup resources ka istemal.", "Shared kernel aur alag VM ka muqabla karein. Dono ke liye trust boundary, compute cost aur bacha hua risk darj karein."),
     "SYS-103": ("Runtime signal", "Canary release mein worker ne nayi config file parhi. Sirf file parhne se incident sabit nahi hota.", "Synthetic event ke liye process, file aur release version ke fields chunain. Aik normal deploy aur aik ghair mutawaqqa read ka monitoring faisla likhein."),
     "SYS-104": ("Data retention", "Receipt archive ki primary copy aur backup ki retention muddat alag hai.", "Deletion request ka safar primary storage se backup expiry tak trace karein. Har jagah owner aur tasdeeq ke liye darkaar record batayein."),

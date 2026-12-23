@@ -201,7 +201,7 @@ function buildHandoff(ticket) {
         }
     }
     columns.append(brief, notes, work, actionPanel);
-    root.replaceChildren(link("← Mera safar", "#today"), mast, columns);
+    root.replaceChildren(link("← Mera safar", "#today"), mast, learningBrief(ticket.id), columns);
 }
 
 async function renderHandoff(id, focus = false) {

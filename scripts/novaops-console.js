@@ -215,7 +215,7 @@ function renderSimulation(lab, showFeedback = false, focus = false) {
         const attrs = index < run.attempts.length ? {"data-done": ""} : index === run.attempts.length ? {"aria-current": "step"} : {};
         rail.append(node("li", `${index + 1}. ${item.title}`, attrs));
     }
-    root.replaceChildren(link("← Mera safar", "#today"), mast, rail);
+    root.replaceChildren(link("← Mera safar", "#today"), mast, learningBrief(lab.id), rail);
     const scope = detail("Scope aur prerequisites", lab.preflight);
     scope.append(node("p", lab.boundary));
     if (lab.id === "AI-01") scope.append(

@@ -59,6 +59,7 @@ input[type=radio], input[type=checkbox] { accent-color: var(--blue); }
     background: var(--blue); border-color: var(--blue); color: white; padding: .62rem .9rem;
 }
 .primary-link:hover { background: #24217e; color: white; }
+#spotlight {
     min-height: 20rem; display: grid; align-items: center; border-radius: 1.1rem; overflow: hidden;
     color: white; background: linear-gradient(90deg, #071020 2%, #0b1427ea 37%, #0b142744 100%),
       #15253f url("/novaops-operations.webp") 55% 48% / cover no-repeat;
@@ -318,3 +319,27 @@ main { width: 100%; }
 @media (min-width: 801px) and (max-width: 1100px) {
     .brand strong { white-space: normal; line-height: 1.12; display: block; }
 }
+
+/* Motion, depth aur focus ka aik consistent feel. */
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    .practice-card, .category-list button, nav a, button, .primary-link {
+        transition: background .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    .practice-card:hover { transform: translateY(-2px); box-shadow: 0 .45rem 1.1rem #1c2b4d1f; }
+}
+.role-area, .consulting-profile, .surface { box-shadow: 0 .06rem .35rem #1c2b4d0d; }
+.systems-jd { margin: .8rem 0; padding: .8rem .95rem; background: var(--paper); border: 1px solid var(--line); border-radius: .55rem; }
+.systems-jd h4 { margin: .5rem 0 .3rem; }
+.systems-jd h4:first-child { margin-top: 0; }
+.systems-jd ul { margin: 0 0 .55rem; padding-left: 1.25rem; }
+.systems-jd li { margin-bottom: .3rem; }
+.consulting-capability > div:first-child strong { display: block; }
+@media (max-width: 650px) {
+    .systems-jd { padding: .65rem .75rem; }
+}
+
+.learning-brief { margin-block: 1rem; }
+.learning-brief > p, .learning-brief li > p { max-width: 78ch; }
+.learning-brief > ol { padding-inline-start: 1.55rem; }
+.learning-brief li { padding-inline-start: .25rem; margin-block: .75rem; }

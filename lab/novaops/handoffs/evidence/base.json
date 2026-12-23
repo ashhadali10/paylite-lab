@@ -1,0 +1,6 @@
+{
+  "require_approver": false,
+  "require_matching_revision": false,
+  "require_passed_gate": true,
+  "retention_days": 14
+}

@@ -1,0 +1,72 @@
+"""One curriculum organized independently by responsibility and learning level."""
+
+from scripts.novaops_consulting import PROFILE, consulting_note
+
+AREAS = [
+    ("appsec", "Application Security Labs", "Source review, threat model, API boundaries aur regression evidence.", "Secure SDLC, Java, JavaScript, TypeScript, microservices, event-driven systems, third-party reviews aur secure defaults."),
+    ("devsecops", "DevSecOps aur Supply Chain Labs", "CI permissions, dependency gates aur staged release decisions.", "Git, GitHub Actions, GitLab CI, Jenkins, templates, runners, OIDC, SBOM, artifact provenance, registries aur policy as code."),
+    ("cloud", "Cloud aur Infrastructure Labs", "IAM scope, Terraform aur cloud guardrails.", "AWS, Azure, GCP comparison, VPC, Entra ID, SCP, CloudTrail, GuardDuty, WAF, CloudFront, edge exposure, Key Vault, Terraform state aur drift, Ansible, Helm, Bash, Python, YAML aur JSON."),
+    ("ai", "AI Security Labs", "Data boundary, AI output verification aur human approval.", "LLM, RAG, embeddings, vector stores, prompt injection defenses, model evaluation, tool permissions aur sanitized automation."),
+    ("tooling", "Vulnerability Management Labs", "Scanner finding ko evidence aur owner ke saath prioritize karein.", "SAST, SCA, DAST, IAST, authorized pentest report review, secrets, IaC aur image scanning. OWASP ZAP, SonarQube, Burp Suite, Trivy, Gitleaks, Checkov aur retest concepts."),
+    ("containers", "Containers aur Kubernetes Labs", "Workload hardening, deployment aur availability.", "Docker, images, registries, RBAC, Secrets, NetworkPolicy, Ingress, observability, disruption budgets, upgrades, OpenShift, CNAPP aur CSPM."),
+    ("ops", "Security Operations Labs", "Triage, containment, monitoring aur incident recovery.", "Runbooks, detections, alert tuning, on-call, postmortem, break-glass, disaster recovery aur production access."),
+    ("audit", "Compliance aur Audit Labs", "Control ko testable evidence aur owner se jorein.", "NIST, CIS, ISO/IEC 27001, PCI DSS, NIS2, EU CRA, framework aur regulation ka farq, scope, exception aur audit trail."),
+    ("practice", "Professional Practice Labs", "Risk samjhayein, trade-offs compare karein aur portfolio evidence rakhein.", "Developer partnership, concise executive updates, ADR, FinOps, recovery report, Security Champions, German aur English management briefs aur stakeholder communication."),
+]
+
+ROLES = [
+    ("all", "Tamam security areas", ()),
+    ("application", "Application Security Engineer", ("appsec", "tooling", "devsecops", "practice")),
+    ("security", "Security Engineer", ("ops", "appsec", "cloud", "tooling", "audit", "practice")),
+    ("devsecops", "DevSecOps Engineer", ("devsecops", "tooling", "containers", "cloud", "practice")),
+    ("consultant", "DevSecOps Consultant", ("devsecops", "practice", "tooling", "appsec", "cloud", "audit", "ops", "containers", "ai")),
+    ("cloud", "Cloud Security Engineer", ("cloud", "ops", "audit", "containers", "practice")),
+    ("kubernetes", "Container aur Kubernetes Security Consultant", ("containers", "cloud", "devsecops", "ops", "practice")),
+    ("product", "Product Security / Vulnerability Management Engineer", ("tooling", "appsec", "devsecops", "practice")),
+    ("platform", "Cloud Infrastructure / Platform Engineer", ("cloud", "containers", "devsecops", "ops", "practice")),
+    ("ai", "AI Security Engineer", ("ai", "appsec", "ops", "practice")),
+]
+
+LEVELS = [
+    ("junior", "Junior", "Source, permissions aur runtime signals ko evidence ke saath samjhein."),
+    ("engineer", "Engineer", "Control implement ya review karein aur uska outcome verify karein."),
+    ("senior", "Senior", "Production risk, cross-team ownership aur policy trade-offs handle karein."),
+    ("professional", "Professional Practice", "Decision, audit evidence aur business impact ko stakeholder ke liye jorein."),
+]
+
+# IDs link to an implemented mission or a specific planned outcome in the roadmap.
+TASKS = [
+    ("NP-101", "junior", "appsec", "PayLite ka secure source review", "Request flow aur trust boundary map karein.", "Threat diagram, source citation aur health-check ki hadd.", ()),
+    ("NP-102", "junior", "devsecops", "Review token aur CI triage", "Review job ka access scope karein aur scanner decisions justify karein.", "Permission fixture check, alert rationale aur retest note.", ()),
+    ("NP-103", "junior", "cloud", "Cloud IAM role scope karein", "Release worker ko required object prefix tak scope karein.", "IAM check, allow/deny matrix aur rollback plan.", ()),
+    ("TRIAGE", "junior", "tooling", "Teen scanner alerts ka faisla", "Exposure, reachability aur owner se findings prioritize karein.", "Teen synthetic decisions, har finding ka rationale aur retest owner.", ("NP-101",)),
+    ("NP-201", "engineer", "appsec", "PayLite receipt export ka security review", "Fictional PR review karein aur developer revision check karein.", "Finding, receipt contract checks aur review decision.", ("NP-101",)),
+    ("REL-12", "engineer", "devsecops", "Release gate ka faisla", "Candidate evidence check karein aur staged rollout authorize ya hold karein.", "Decision report, artifact binding aur release rationale.", ("NP-102",)),
+    ("NP-202", "engineer", "tooling", "Receipt pipeline ka release gate review", "Gate ki precision review karein aur changed scanner cases replay karein.", "Gate rationale, pass/hold matrix aur release handoff.", ("NP-201", "NP-102")),
+    ("NP-203", "engineer", "containers", "PayLite image secure karein", "Local image harden karein aur runtime assumptions check karein.", "Image review, scan output aur rollback note.", ("NP-201", "REL-12")),
+    ("IR-07", "engineer", "ops", "Checkout canary incident handle karein", "Cohort failure isolate karein aur recovery criteria validate karein.", "Cohort comparison, action report aur on-call handoff.", ("NP-101",)),
+    ("AI-01", "engineer", "ai", "AI triage assistant ki boundaries", "Sanitized input, output verification aur approval enforce karein.", "Decision report, evidence IDs aur approved draft handoff.", ("TRIAGE",)),
+    ("NP-204", "senior", "containers", "Kubernetes rollout aur workload controls", "Staging workload ka RBAC, networking aur rollout safety review karein.", "Manifests, authorization matrix aur recovery result.", ("NP-203",)),
+    ("NP-301", "senior", "cloud", "AWS guardrails review karein", "Terraform change aur exposed asset scope assess karein.", "Reviewed plan, ownership aur environment-specific change record.", ("NP-103", "NP-204")),
+    ("NP-302", "senior", "cloud", "Azure guardrails design karein", "Managed identity, network aur policy ko safe rollout mein jorein.", "RBAC map, rollout evidence aur AWS/GCP control comparison.", ("NP-103", "NP-204")),
+    ("NP-401", "senior", "ai", "RAG controls ka evaluation", "Retrieval scope aur untrusted documents par defensive regression suite plan karein.", "Sanitized cases, evaluation results aur approval boundaries.", ("AI-01",)),
+    ("NP-304", "senior", "devsecops", "SDLC security standard review karein", "Plan se monitor tak controls, owner aur evidence ka contract define karein.", "Lifecycle policy, test strategy aur exception boundaries.", ("NP-201", "NP-202", "REL-12")),
+    ("NP-305", "senior", "practice", "DevSecOps maturity jaiza", "People, Process aur Technology ke evidence par training baseline score karein.", "Assessment report, confidence aur prioritized actions.", ("NP-304",)),
+    ("NP-303", "professional", "audit", "Receipt release ka control evidence", "Fictional control ko traceable release evidence se compare karein.", "Control reference, sample replay aur evidence handoff.", ("NP-201", "NP-202")),
+    ("NP-402", "professional", "ai", "AI-assisted security workflow review", "Sanitized logs aur generated test draft ka engineer sign-off design karein.", "Evaluation log, failure cases aur approved runbook.", ("AI-01", "NP-401")),
+    ("NP-501", "professional", "practice", "Cost, risk aur reliability ka faisla", "Simulated cost options compare karke executive recommendation likhein.", "ADR, assumed costs aur two-minute manager update.", ("IR-07", "NP-303")),
+    ("NP-502", "professional", "practice", "Security Champions aur leadership brief", "Protected time aur outcome metrics ke saath two-team pilot recommend karein.", "Pilot charter, KPI baseline aur management decision request.", ("NP-305",)),
+    ("NP-601", "professional", "practice", "NovaPay capstone defend karein", "Approved change se postmortem aur risk handoff tak evidence jorein.", "Sanitized portfolio aur reviewer ke sawalon ka jawab.", ("NP-303", "NP-402", "NP-501", "NP-502")),
+]
+
+
+def career_catalog(ready):
+    return {
+        "consulting": PROFILE,
+        "areas": [dict(zip(("id", "title", "summary", "topics"), row)) for row in AREAS],
+        "roles": [dict(zip(("id", "title", "areas"), row)) for row in ROLES],
+        "levels": [dict(zip(("id", "title", "summary"), row)) for row in LEVELS],
+        "tasks": [{**dict(zip(("id", "level", "area", "title", "task", "evidence", "requires"), row)),
+                   "available": row[0] in ready, "consulting": consulting_note(row[0])}
+                  for row in TASKS],
+    }

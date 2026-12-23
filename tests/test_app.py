@@ -1,19 +1,17 @@
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
-
-from app import app as flask_app  # noqa: E402
+from app.app import app
 
 
-def test_health():
-    client = flask_app.test_client()
-    assert client.get("/health").status_code == 200
+def test_health_reports_service_status():
+    assert app.test_client().get("/health").get_json() == {"status": "ok"}
 
 
-def test_tokenize_returns_masked_pan():
-    client = flask_app.test_client()
-    resp = client.post("/v1/tokenize", json={"pan": "4111111111111111"})
-    assert resp.status_code == 201
-    assert resp.get_json()["masked"].endswith("1111")
-    assert "4111111111111111" not in resp.get_data(as_text=True)
+def test_receipt_returns_the_approved_synthetic_fields():
+    response = app.test_client().get("/v1/receipts/demo")
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "receipt_id": "demo-018", "total_minor": 1250, "currency": "PKR", "issued_at": "2026-12-23",
+    }
+
+
+def test_unknown_receipt_is_not_available():
+    assert app.test_client().get("/v1/receipts/other").status_code == 404

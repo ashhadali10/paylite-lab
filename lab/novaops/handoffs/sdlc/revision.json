@@ -1,0 +1,23 @@
+{
+  "stages": {
+    "plan": {"owner": "Product", "control": "security_acceptance", "evidence": "risk_record", "mode": "review"},
+    "code": {"owner": "AppSec", "control": "peer_review", "evidence": "review_record", "mode": "review"},
+    "build": {"owner": "Platform", "control": "isolated_build_identity", "evidence": "build_provenance", "mode": "enforce"},
+    "test": {"owner": "AppSec", "control": "risk_based_testing", "evidence": "test_matrix", "mode": "enforce"},
+    "release": {"owner": "Release", "control": "bound_approval", "evidence": "revision_approval", "mode": "enforce"},
+    "deploy": {"owner": "Platform", "control": "staged_rollout", "evidence": "rollback_plan", "mode": "enforce"},
+    "operate": {"owner": "SRE", "control": "recovery_ownership", "evidence": "runbook", "mode": "review"},
+    "monitor": {"owner": "SRE", "control": "evaluate_customer_slo", "evidence": "threshold_review", "mode": "review"}
+  },
+  "testing": {
+    "SAST": "pull_request",
+    "SCA": "pull_request",
+    "DAST": "authorized_staging",
+    "IAST": "instrumented_staging",
+    "PENTEST_REPORT": "authorized_review"
+  },
+  "exception": {
+    "require_owner": true,
+    "max_days": 14
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "stages": {
+    "build": {"owner": "Platform", "control": "isolated_build_identity", "evidence": "build_provenance", "mode": "enforce"}
+  },
+  "testing": {
+    "SCA": "pull_request"
+  },
+  "exception": {
+    "require_owner": false,
+    "max_days": 0
+  }
+}

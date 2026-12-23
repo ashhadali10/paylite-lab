@@ -1,0 +1,7 @@
+{
+  "on": "pull_request",
+  "job": "receipt-dependency-review",
+  "permissions": "contents:read",
+  "finding_gate": "block_all",
+  "scanner_failure": "hold"
+}

@@ -1,0 +1,3 @@
+{
+  "fields": ["receipt_id", "total_minor", "currency"]
+}

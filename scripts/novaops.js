@@ -127,47 +127,82 @@ function commandBox(command, mission) {
             message.textContent = "Command select ho gayi. Copy ke liye Ctrl+C ya Command+C dabayein.";
         }
     });
-    box.append(node("strong", "Terminal"), copy, pre);
+    const toolbar = node("div", null, {class: "command-toolbar"});
+    toolbar.append(node("strong", "Terminal"), copy);
+    box.append(toolbar, pre);
     return box;
+}
+
+function labJump(label, id) {
+    const button = node("button", label, {type: "button", class: "lab-jump"});
+    button.addEventListener("click", () => {
+        const target = byId(id);
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block: "start"});
+    });
+    return button;
+}
+
+function instructionText(text) {
+    const paragraph = node("p");
+    text.split(/(`[^`]+`)/).forEach(part => {
+        if (part.startsWith("`")) paragraph.append(node("code", part.slice(1, -1)));
+        else paragraph.append(part);
+    });
+    return paragraph;
 }
 
 function learningBrief(id) {
     const [role, prerequisite, prior, concept, first, followup, evidence] = state.briefs[id];
-    const task = state.career.tasks.find(task => task.id === id);
+    const task = findTask(id);
+    const workbook = state.workbooks[id];
+    const lesson = state.missions.find(mission => mission.id === id);
     const panel = node("section", null, {class: "surface learning-brief"});
-    const background = detail("Pichlay kaam se talluq aur zaroori concept", prior);
-    background.append(node("p", concept));
-    panel.append(node("h2", "Is qadam mein kya karna hai"), node("p", role, {class: "path-eyebrow"}),
-        node("h3", "Maqsad"), node("p", task.task),
-        node("h3", "Shuru karne se pehle"), node("p", prerequisite),
-        background);
+    const background = detail("Prerequisites aur pichlay kaam ke references", prerequisite);
+    background.append(node("p", prior));
     if (task.requires.length) {
-        const reviews = node("p", "Pichlay kaam ke references · ", {class: "meta"});
-        task.requires.forEach((id, index) => {
-            if (index) reviews.append(" · ");
-            const prerequisite = findTask(id);
-            reviews.append(link(prerequisite.title, taskPath(prerequisite)));
-        });
-        panel.append(reviews);
+        const reviews = node("ul");
+        for (const id of task.requires) {
+            const previous = findTask(id);
+            const item = node("li");
+            item.append(link(previous.title, taskPath(previous)));
+            reviews.append(item);
+        }
+        background.append(reviews);
     }
-    const steps = node("ol");
-    const step = node("li");
-    step.append(node("strong", "Pehla kaam"), node("p", first));
-    const command = state.first_commands[id];
-    if (command) step.append(commandBox(command[0], id), node("p", command[1]));
-    else step.append(node("p", "Yeh qadam browser ya apne notes mein karein. Terminal command darkaar nahi.", {class: "meta"}));
-    const follow = node("li");
-    follow.append(node("strong", "Phir kya karein"), node("p", followup));
-    const proof = node("li");
-    proof.append(node("strong", "Kaam kab jama karna hai"), node("p", evidence));
-    steps.append(step, follow, proof);
-    panel.append(steps);
+    panel.append(node("p", role, {class: "lab-role"}), node("h2", "Maqsad"),
+        instructionText(task.task));
+    if (workbook) panel.append(instructionText(workbook[1]));
+    panel.append(background);
+
+    if (lesson) {
+        panel.append(node("h3", "Yahan se shuru karein"), instructionText(first),
+            labJump("Kaam ke marhalay dekhein ↓", id + "-steps"));
+    } else {
+        const steps = node("ol", null, {class: "lab-steps"});
+        const command = state.first_commands[id] || [];
+        const instructions = workbook ? workbook[2] : [["Evidence ka jaiza lein", followup]];
+        for (const [title, text, commandText, explanation] of [["Yahan se shuru karein", first, ...command], ...instructions]) {
+            const item = node("li");
+            item.append(node("h3", title), instructionText(text));
+            if (commandText) item.append(commandBox(commandText, id), instructionText(explanation));
+            steps.append(item);
+        }
+        panel.append(node("h2", "Kaam ke marhalay"), steps);
+    }
+
+    const deliverable = node("div", null, {class: "lab-deliverable"});
+    deliverable.append(node("h3", "Kya jama karein"), instructionText(evidence));
+    if (workbook) deliverable.append(labJump("Apna evidence likhein ↓", id + "-evidence"));
+    panel.append(deliverable);
     const guidance = Object.hasOwn(state.handoffs, id)
-        ? "Proposed diff aur revised diff mein wohi field ya rule compare karein. Finding ko sirf us waqt close karein jab retest usi revision aur usi requirement ko cover karta ho. Aik aisa result likhein jis par aap changes request karenge."
+        ? "Proposed diff aur revised diff mein wohi field ya rule compare karein. Finding ko sirf us waqt close karein jab retest usi revision aur requirement ko cover karta ho. Aik aisa result likhein jis par aap changes request karenge."
         : state.simulations.some(lab => lab.id === id)
-        ? "Faisla submit karne se pehle expected outcome likhein. Simulation ka observed outcome dekh kar batayein ke kaunsa evidence aap ki prediction ko support karta hai aur kis nayi observation par aap faisla badlenge."
-        : "Apne jawab mein teen cheezen alag rakhein: input ka reference, expected behavior aur jo asal mein observe hua. Agar sirf design review hua hai to runtime result ko pending likhein. Follow-up ke liye owner aur acceptance condition dein.";
-    panel.append(detail("Reviewer apna faisla kaise defend kare?", guidance));
+        ? "Faisla submit karne se pehle expected outcome likhein. Observed outcome dekh kar batayein ke kaunsa evidence aap ki prediction ko support karta hai aur kis observation par aap faisla badlenge."
+        : "Input ka reference, expected behavior aur observed result alag likhein. Agar sirf design review hua hai to runtime result pending rakhein. Follow-up ke liye owner aur acceptance condition dein.";
+    const theory = detail("Concept aur reviewer ki reasoning", concept);
+    theory.append(instructionText(guidance));
+    panel.append(theory);
     return panel;
 }
 
@@ -177,9 +212,7 @@ function lessonStep(step, index, mission) {
     panel.append(node("summary", `Marhala ${index + 1} · ${step.title}`));
     const body = node("div", null, {class: "step-body"});
     function paragraph(label, text) {
-        const line = node("p");
-        line.append(node("strong", label + " · "), text);
-        body.append(line);
+        body.append(node("h4", label), instructionText(text));
     }
     paragraph("Kyun", step.why);
     paragraph("Kya karein", step.task);
@@ -207,7 +240,7 @@ function missionPanel(m) {
         node("p", m.safety), node("p", "Jama karne ka kaam · " + task.evidence, {class: "brief-proof"}));
     const job = state.competencies.filter(row => row[3].split(", ").includes(m.id));
     intro.append(detail("Job mein kahan kaam aata hai", job.map(row => row[1]).join(". ")));
-    pane.append(intro, learningBrief(m.id), consultingPanel(m.id), node("h4", "Kaam ke marhalay"));
+    pane.append(intro, learningBrief(m.id), consultingPanel(m.id), node("h3", "Kaam ke marhalay", {id: m.id + "-steps", tabindex:"-1"}));
     m.lesson.forEach((step, index) => pane.append(lessonStep(step, index, m.id)));
     for (const [label, key] of [["System ka naqsha", "architecture"], ["Zaroori concepts", "concepts"],
         ["Risk ki misaal", "risk"], ["Masla aaye to", "troubleshooting"], ["Kaam ka check", "verification"],
@@ -408,13 +441,11 @@ function renderReferenceMaterial() {
 }
 
 function workbookPanel(task) {
-    const [term, context, exercise] = state.workbooks[task.id];
     const panel = node("article", null, {id:task.id, class:"mission", tabindex:"-1"});
     panel.append(link("← Level workspace", levelPath(levelFor(task.id))), node("p", "Likhi hui mashq · Manual review", {class:"path-eyebrow"}),
-        node("h2", task.title), learningBrief(task.id), node("h3", term), node("p", context),
-        node("h3", "Aap ka kaam"), node("p", exercise), detail("Kya jama karein?", task.evidence));
-    const form = node("form");
-    const field = node("label", "Apna jawab aur evidence");
+        node("h2", task.title), learningBrief(task.id));
+    const form = node("form", {class: "workbook-evidence"});
+    const field = node("label", "Apna review note aur evidence");
     const input = node("textarea", null, {name:"evidence", maxlength:"10000", required:""});
     const saved = record("mission", task.id);
     input.value = saved.evidence || "";
@@ -430,7 +461,7 @@ function workbookPanel(task) {
     draft.onclick = () => action(draft, () => storeAnswer("In progress"));
     form.append(field, draft, node("button", "Review ke liye jama karein", {type:"submit"}), feedback);
     submit(form, () => storeAnswer("Manual review required"));
-    panel.append(form);
+    panel.append(node("h3", "Evidence save karein", {id: task.id + "-evidence", tabindex:"-1"}), form);
     return panel;
 }
 

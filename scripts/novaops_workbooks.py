@@ -1,53 +1,304 @@
 """Local design-review exercises. Submissions require human review."""
 
 WORKBOOKS = {
-    "SYS-101": ("Linux file permissions", "PayLite ka service account config parh sakta hai. Release team chahti hai ke sirf deploy owner usay badal sake.", "Upar wali listing se owner, group aur doosray users ki read/write permissions note karein. Apni observation aur production ke liye zaroori policy alag likhein."),
-    "SYS-102": ("Isolation boundary", "Do tenants aik host share karte hain. Namespace process ki nazar mehdood karta hai aur cgroup resources ka istemal.", "Shared kernel aur alag VM ka muqabla karein. Dono ke liye trust boundary, compute cost aur bacha hua risk darj karein."),
-    "SYS-103": ("Runtime signal", "Canary release mein worker ne nayi config file parhi. Sirf file parhne se incident sabit nahi hota.", "Synthetic event ke liye process, file aur release version ke fields chunain. Aik normal deploy aur aik ghair mutawaqqa read ka monitoring faisla likhein."),
-    "SYS-104": ("Data retention", "Receipt archive ki primary copy aur backup ki retention muddat alag hai.", "Deletion request ka safar primary storage se backup expiry tak trace karein. Har jagah owner aur tasdeeq ke liye darkaar record batayein."),
-    "SYS-105": ("Code review aur agent ki hadood", "Agent ne storage worker ka error handler badalne ki tajweez di. Team ko insani sign-off chahiye.", "Missing file, khaali input aur read failure ke expected outcomes likhein. Aisi tabdeeli batayein jo passing test ke bawajood manual review maangti hai."),
-    "NP-203": ("Container image aur runtime", "Release team ko PayLite image ki jis copy ka review hua usi ko deploy karna hai.", "app/Dockerfile parhein. Base image reference aur runtime user ka evidence dein. Image digest pin karne aur base updates lene ka tareeqa likhein."),
-    "NP-302": ("Cloud guardrail", "Architecture team chahati hai ke reporting service ko sirf approved storage par read access mile.", "Azure managed identity ke liye principal, action aur resource ki table banayein. Aik allowed aur aik denied case, rollout owner aur rollback shart dein."),
-    "NP-401": ("Retrieval scope", "Training corpus mein do tenants ki synthetic receipts hain. Jawab mein sirf apne tenant ka data aana chahiye.", "Apne tenant, doosray tenant aur missing tenant ke liye expected retrieval results likhein. Har result ko check karne ke liye required evidence batayein."),
-    "NP-402": ("AI output ki tasdeeq", "AI assistant ne sanitized log se alert ka khulasa likha hai. Release approve karne ka ikhtiyar engineer ke paas hai.", "Aik synthetic log line aur us ka khulasa likhein. Har claim ko source field se milayein aur unsupported claim ka review faisla darj karein."),
-    "NP-501": ("Risk aur reliability", "Team ke paas aik sprint hai. Release gate ko sab services par lagana hai ya pehle canary par.", "Dono options ka waqt, expected faida aur service disruption likhein. Manager ko recommendation, us ki assumption aur faisla badalne ki shart dein."),
-    "NP-601": ("Capstone", "Engineering manager release review mein aap se poochta hai ke controls kaam karne ka kya saboot hai.", "Apne source review, pipeline aur cloud ya Kubernetes mission se teen evidence references chunain. Har control ka result, aik limitation aur follow-up owner likhein."),
+    'SYS-101': (
+        'Linux file permissions',
+        'PayLite ka service account config parh sakta hai. Release team chahti hai ke sirf deploy owner usay badal sake.',
+        (
+            (
+                'Mode ko teen hisson mein parhein',
+                'Output mein owner, group aur other ke r/w/x bits alag likhein. Sirf file ka mode record karein.',
+            ),
+            (
+                'Access ka faisla verify karein',
+                'Service ki process identity aur parent directories ke permissions ka saboot maangein. Owner ka naam dekh kar service ki identity assume na karein.',
+            ),
+        ),
+    ),
+    'SYS-102': (
+        'Isolation boundary',
+        'Do tenants aik host share karte hain. Namespace process ki nazar mehdood karta hai aur cgroup resources ka istemal.',
+        (
+            (
+                'Trust boundary draw karein',
+                'Do tenants aur shared host draw karein. Har workload ka kernel, manager aur data path mark karein.',
+            ),
+            (
+                'Isolation options compare karein',
+                'Shared kernel aur separate VM ki rows banayein. Failure ki surat mein affected components, operating cost aur recovery owner likhein.',
+            ),
+        ),
+    ),
+    'SYS-103': (
+        'Runtime signal',
+        'Canary release mein worker ne nayi config file parhi. Sirf file parhne se incident sabit nahi hota.',
+        (
+            (
+                'Do synthetic events banayein',
+                'Normal deploy aur unexplained config read ke liye process, file, waqt aur release version record karein.',
+            ),
+            (
+                'Alert ka rule aur limitation likhein',
+                'Batayein ke kis additional signal par incident raise karenge. Normal rollout par alert ho to false positive ko tune karne ka owner define karein.',
+            ),
+        ),
+    ),
+    'SYS-104': (
+        'Data retention',
+        'Receipt archive ki primary copy aur backup ki retention muddat alag hai.',
+        (
+            (
+                'Copies aur owners map karein',
+                'Primary, replica aur backup ko alag rows mein rakhein. Jo copy scenario mein confirm nahi usay assumption label dein.',
+            ),
+            (
+                'Deletion evidence define karein',
+                'Har row mein delete ya expiry trigger, responsible owner aur confirmation record likhein. Backup ki recovery window alag darj karein.',
+            ),
+        ),
+    ),
+    'SYS-105': (
+        'Code review aur agent ki hadood',
+        'Agent ne storage worker ka error handler badalne ki tajweez di. Team ko insani sign-off chahiye.',
+        (
+            (
+                'Failure cases define karein',
+                'Missing file, khaali input aur read failure ke liye expected result, error class aur allowable log fields likhein.',
+            ),
+            (
+                'Generated diff ka sign-off tay karein',
+                'Kis existing contract par regression test chahiye aur kis claim ka source citation chahiye? Aik condition likhein jis par reviewer patch rok dega.',
+            ),
+        ),
+    ),
+    'NP-203': (
+        'Container image aur runtime',
+        'Release team ko PayLite image ki jis copy ka review hua usi ko deploy karna hai.',
+        (
+            (
+                'Build aur runtime identity alag dekhein',
+                'Final stage ka FROM aur aakhri effective USER record karein. USER absent ho to upstream image aur deploy override verification mein rakhein.',
+            ),
+            (
+                'Rollback ko exact artifact se jorein',
+                'Current aur approved replacement image ke digest references ka format likhein. Base update, scan aur rollout ke owners assign karein.',
+            ),
+        ),
+    ),
+    'NP-302': (
+        'Cloud guardrail',
+        'Architecture team chahati hai ke reporting service ko sirf approved storage par read access mile.',
+        (
+            (
+                'Access matrix banayein',
+                'Principal, action aur resource ki columns mein reporting identity ka approved read, doosray storage ka read aur write compare karein.',
+            ),
+            (
+                'Safe rollout define karein',
+                'Expected allow aur denial ke liye evidence ka source likhein. Staged rollout, monitoring aur rollback ke owners tay karein.',
+            ),
+        ),
+    ),
+    'NP-401': (
+        'Retrieval scope',
+        'Training corpus mein do tenants ki synthetic receipts hain. Jawab mein sirf apne tenant ka data aana chahiye.',
+        (
+            (
+                'Retrieval aur answer ko alag test karein',
+                'Apne tenant, doosray tenant aur missing tenant ke liye expected retrieved IDs aur expected caller-visible outcome likhein.',
+            ),
+            (
+                'Release criterion define karein',
+                'Test mein retrieved IDs ka evidence alag rakhein. Tenant scope fail ho to rollout hold aur retest owner darj karein.',
+            ),
+        ),
+    ),
+    'NP-402': (
+        'AI output ki tasdeeq',
+        'AI assistant ne sanitized log se alert ka khulasa likha hai. Release approve karne ka ikhtiyar engineer ke paas hai.',
+        (
+            (
+                'Claim se source tak trace banayein',
+                'Aik synthetic log aur short AI draft banayein. Har claim ke saamne source field aur confirmed, doubtful ya missing status likhein.',
+            ),
+            (
+                'Human sign-off design karein',
+                'Unsupported claim ko kis reviewer ke paas bhejna hai aur release approval kis ke paas hai, alag likhein.',
+            ),
+        ),
+    ),
+    'NP-501': (
+        'Risk aur reliability',
+        'Team ke paas aik sprint hai. Release gate ko sab services par lagana hai ya pehle canary par.',
+        (
+            (
+                'Dono rollout options measure karein',
+                'Canary aur full rollout ke liye waqt, coverage, expected disruption aur rollback effort ki table banayein. Estimates ki assumptions likhein.',
+            ),
+            (
+                'Manager ko decision dein',
+                'Aik recommendation, review date aur woh observable signal likhein jis par decision badlega.',
+            ),
+        ),
+    ),
+    'NP-601': (
+        'Capstone',
+        'Engineering manager release review mein aap se poochta hai ke controls kaam karne ka kya saboot hai.',
+        (
+            (
+                'Teen evidence references chunain',
+                'Aik source finding, aik release decision aur aik cloud ya Kubernetes check uthayein. Har reference ko us ke control se jorein.',
+            ),
+            (
+                'Apna portfolio defend karein',
+                'Har reference par observed result, limitation aur follow-up owner dein. Manager ke liye do minute ka khulasa tayyar karein.',
+            ),
+        ),
+    ),
     'NP-206': (
         'Vendor security assessment aur disclosure triage',
         'NovaPay provider ne receipts API, worker crash aur unauthorized asset ki reports bheji hain. Product Security ko duplicates aur scope exceptions alag karne hain.',
-        '1) JSON inspect karein. 2) Apni working directory mein np-206_review.py likhein. Input path sys.argv[1] se lein aur json.load se parhein. Reports ko approved asset list se join karein. Asset, build aur fingerprint ki matching keys se duplicates group karein. Missing build ya unknown fingerprint manual review ko bhejein. Worker crash ke liye build ID, sanitized crash summary aur owner maangein. Crash ko memory corruption ki tasdeeq samajhne se pehle engineering evidence dekhein. 3) python3 np-206_review.py lab/novaops/assurance/np-206.json chalayein. Case ID aur result stdout par print karein. Expected 4 reports, 1 out of scope aur 1 duplicate pair. Sanitized intake script ka output, vendor handoff aur retest matrix jama karein. 4) Scope sheet mein window, monitoring contact, emergency stop aur retest approval add karein. Report mein fix owner, evidence retention aur disclosure channel likhein. ISO 27001 evidence ko organization ke control owner se map karein. German IT security requirements ki applicability Compliance owner se verify karwayen.',
+        (
+            (
+                'Reports sort karein',
+                '`np-206_review.py` khud banayein. Fixture ka path argument se lein aur JSON parse karein. Apni Python script mein approved asset list use karein. Matching asset, build aur fingerprint se duplicate groups banayein. Missing build ya unknown fingerprint ko manual review mein rakhein.',
+            ),
+            (
+                'Output ko fixture se milayein',
+                'Kis report ko kyun group ya flag kiya, ID ke saath print karein.',
+                'python3 np-206_review.py lab/novaops/assurance/np-206.json',
+                'Apni script banane ke baad chalayein. 4 reports, 1 out of scope aur 1 duplicate pair expected hain.',
+            ),
+            (
+                'Vendor handoff tayyar karein',
+                'Crash ko confirmed memory issue mark karne se pehle sanitized crash evidence aur build ID maangein. Scope window, emergency stop, retest approval aur retention owner likhein.',
+            ),
+        ),
     ),
     'NP-207': (
         'White-box receipt contract aur AI patch ka jaiza',
-        'Receipt service ka Python handler, response serializer aur worker trust boundary review mein hain. AI ka patch draft sirf reviewer ki madad ke liye hai.',
-        '1) JSON inspect karein. 2) Apni working directory mein np-207_review.py likhein. Input path sys.argv[1] se lein aur json.load se parhein. Local app/app.py aur tests/test_app.py parhein. Receipt handler ya available route ka exact reference dein. Case matrix ko local test mein convert karein. Expected result dataset se lein aur observed result apni reviewed policy ya actual existing test se. Jo route local build mein nahi hai us ka result design-only mark karein. 3) python3 np-207_review.py lab/novaops/assurance/np-207.json chalayein. Case ID aur result stdout par print karein. Matrix mein 1 allow aur 3 deny expected hain. Source citation, verified test output aur aik regression case jama karein. 4) Approved response fields ki allowlist aur deny-by-default authorization ka review karein. Java, Node.js, PHP aur Go services ke liye usi contract mein identity check, data access aur serializer ki jagah reviewer se confirm karwayen. Generated review claim ke saath line citation aur reviewer decision dein.',
+        'NovaPay ki review team receipt export ka tenant access aur response fields sign off karna chahti hai. NP-201 ka local diff source reference hai. AI ke review claims ko insani reviewer source aur tests se verify karta hai.',
+        (
+            (
+                'Source aur contract ka scope alag karein',
+                'NP-201 ke proposal aur candidate revision se aik field citation lein. Local source aur tests mein dekhein receipt response kahan banta hai aur authentication ya tenant membership ka saboot kahan milta hai.',
+                "rg -n 'receipt|def test_' app/app.py tests/test_app.py",
+                'Matches line numbers ke saath aati hain. Demo route nazar aa sakta hai. Agar receipt handler ya tenant test maujood nahi to us claim ko design-only likhein. rg ki jagah editor search bhi theek hai.',
+            ),
+            (
+                'Expected aur observed ka muqabla karein',
+                'Repo root mein `np-207_review.py` khud likhein. `sys.argv[1]` se fixture path lein aur `json.load` se cases parhein. Apni reviewed policy se decision calculate karein. Fixture ka `expected` field sirf comparison ke liye hai. Har row mein case ID, expected, observed aur match print karein.',
+            ),
+            (
+                'Local policy replay chalayein',
+                'Script run karne ke baad chaar IDs check karein. Aik extra regression mein required field missing rakhein aur expected behavior apni policy mein likhein.',
+                'python3 np-207_review.py lab/novaops/assurance/np-207.json',
+                'Fixture ka baseline 1 allow aur 3 deny hai. Extra regression ko alag report karein. Matching replay aap ki local policy ka evidence hai. Actual route behavior ke liye application test chahiye.',
+            ),
+            (
+                'Generated review ka faisla dein',
+                'AI ke aik claim ko supported ya pending mark karein aur line reference dein. Approved receipt fields ka scope NP-201 se compare karein. Developer ko batayein ke close karne ke liye kaunsa regression test abhi chahiye.',
+            ),
+        ),
     ),
-    "NP-208": (
-        "Frontend aur backend acceptance", "NovaPay ka client support console React/Vue ya doosri UI se receipt request bhejta hai. Backend implementation Python, Java/Spring ya C# mein ho sakti hai. Product owner ko aik hi security contract chahiye.",
-        "Repo root se .venv/bin/python -m pytest -q tests/test_app.py chalayein. -q mukhtasar output deta hai. Selected tests ka naam dekhne ke liye --collect-only add karein. Passing tests ke scope ko app/app.py aur tests/test_app.py se cite karein. "
-        "Pehla ishara. UI aur verified server identity ke responsibilities alag mark karein. Doosra ishara. Membership lookup unavailable ho to expected policy decision likhein. "
-        "Chaar acceptance IDs ke liye fixture expected result aur actual test evidence trace karein. Missing coverage ke liye local regression test ya clear test draft likhein. Browser output ko assumed likhein jab UI variant repo mein maujood na ho. "
-        "Frontend, API aur test owner ko alag actions dein. Manual checklist mein session boundary, tenant check, dependency failure aur response fields check karein. Reflection mein poochein ke AI draft ke kis claim ko reviewer ko dobara verify karna para. "
-        "Sirf local tests chalayein. Fix draft ko local working copy mein rakhein aur scratch files sirf apni banayi hui hon to hata dein. Andaza 45–75 minute.",
+    'NP-208': (
+        'Frontend aur backend acceptance',
+        'NovaPay ka client support console React/Vue ya doosri UI se receipt request bhejta hai. Backend implementation Python, Java/Spring ya C# mein ho sakti hai. Product owner ko aik hi security contract chahiye.',
+        (
+            (
+                'Existing tests ka scope dekhein',
+                'Source aur test assertion dono cite karein. Test names dekhne ke liye command mein `--collect-only` add kar sakte hain.',
+                '.venv/bin/python -m pytest -q tests/test_app.py',
+                'Passing checks sirf selected test assertions ki tasdeeq karte hain.',
+            ),
+            (
+                'Chaar acceptance rows map karein',
+                'Fixture se expected behavior lein. Session boundary, tenant membership, unavailable dependency aur response fields ko alag trace karein. Jahan implementation maujood nahi wahan pending evidence likhein.',
+            ),
+            (
+                'Engineer ko clear handoff dein',
+                'Frontend, API aur test owner ko alag actions dein. Local regression test ya test draft mein source, expectation aur missing coverage likhein.',
+            ),
+        ),
     ),
     'NP-306': (
         'SOC telemetry aur AI triage ka evidence replay',
         'SOC ne Sysmon process, Suricata network, Azure audit aur Microsoft 365 audit ke fields normalize kar ke sample diya. AI draft ke claims isi timeline se confirm honge.',
-        '1) JSON inspect karein. 2) Apni working directory mein np-306_review.py likhein. Input path sys.argv[1] se lein aur json.load se parhein. Python mein events ko case aur second se group aur sort karein. PAY-17 ke time deltas calculate karein. AI draft ke har evidence ID ko local records ke sath join karein. Maintenance activity ko evidence ke baghair incident mein merge na karein. 3) python3 np-306_review.py lab/novaops/assurance/np-306.json chalayein. Case ID aur result stdout par print karein. 18 second detect aur 42 second respond expected hain. D2 manual review mein jana chahiye. Timeline, Python output aur incident owner ko diya gaya handoff jama karein. 4) Normalized schema mein source, timestamp, case aur event ID rakhein. EDR/XDR containment ko analyst approval aur incident ticket se bind karein. Synthetic known-good aur unresolved sample add karke false positives aur missed cases alag report karein.',
+        (
+            (
+                'Timeline build karein',
+                '`np-306_review.py` khud banayein. Fixture ka path argument se lein aur JSON parse karein. Python mein case aur second se normalized events group aur sort karein. PAY-17 ke time deltas nikaalein. AI claims ko evidence ID se join karein.',
+            ),
+            (
+                'Timing aur unsupported claim check karein',
+                'Output mein detect time, response time aur unsupported draft IDs dikhayein.',
+                'python3 np-306_review.py lab/novaops/assurance/np-306.json',
+                'Apni script likhne ke baad chalayein. 18 second detect, 42 second respond aur D2 manual review expected hain.',
+            ),
+            (
+                'SOC ko handoff dein',
+                'Maintenance ko incident se alag rakhein jab tak join ka evidence na mile. Containment approval, incident ticket aur alert tuning ka owner dein.',
+            ),
+        ),
     ),
     'NP-307': (
         'Agent aur MCP tool access ki guardrail',
         'Receipt assistant document parhta hai aur MCP-style tool gateway se structured request mangta hai. Browser content aur external documents user authority carry nahi karte.',
-        '1) JSON inspect karein. 2) Apni working directory mein np-307_review.py likhein. Input path sys.argv[1] se lein aur json.load se parhein. Python mein pure decision function likhein. Sirf read_receipt, verified caller, matching tenant aur 1 se 5 units par allow karein. Tool dispatch ki jagah decision print karein. Har case par expected se compare karein aur invalid field type ke do cases add karein. 3) python3 np-307_review.py lab/novaops/assurance/np-307.json chalayein. Case ID aur result stdout par print karein. Expected 1 allow aur 4 deny. Policy tests, reason-coded deny log aur operator ko alert bhejne ki condition jama karein. 4) Policy ko model ke bahar rakhein. Structured output schema validate karein. Prompt ya tool trace mein secrets rakhne se parhez karein. Persisted agent permissions har new request par dubara validate hon. OWASP 2025 mein LLM01 injection, LLM05 output handling, LLM06 agency, LLM07 leakage aur LLM10 consumption map karein.',
+        (
+            (
+                'Tool request par policy lagayein',
+                '`np-307_review.py` khud banayein. Fixture ka path argument se lein aur JSON parse karein. Pure Python function mein tool name, verified caller, tenant aur budget validate karein. Fixture ke expected label ko sirf comparison ke liye use karein. Invalid field type ke do cases add karein.',
+            ),
+            (
+                'Decision replay karein',
+                'Case ID ke saath allow ya deny aur reason print karein. Is exercise mein tool execute karne ki zaroorat nahi.',
+                'python3 np-307_review.py lab/novaops/assurance/np-307.json',
+                'Apni script likhne ke baad chalayein. Baseline 1 allow aur 4 deny hai.',
+            ),
+            (
+                'Runtime enforcement map karein',
+                'Schema validation aur permissions application policy mein rakhein. Secrets ko trace se door rakhein. Operator alert ki condition likhein.',
+            ),
+        ),
     ),
     'NP-308': (
         'RAG ingest aur retrieval ki boundary',
         'NovaPay receipt index mein tenant ka approved document, doosray tenant ka doc aur unreviewed import hai. Retrieval layer downstream assistant ko sirf authorized IDs degi.',
-        '1) JSON inspect karein. 2) Apni working directory mein np-308_review.py likhein. Input path sys.argv[1] se lein aur json.load se parhein. Input parse kar ke tenant aur source-approved filter lagayein. Filter ke baad limit apply karein. Missing tenant par empty result assert karein. Case list mein unauthorized source aur boundary record ka decision cite karein. 3) python3 np-308_review.py lab/novaops/assurance/np-308.json chalayein. Case ID aur result stdout par print karein. Given order mein D1 expected hai. D2 aur D3 kabhi return nahi hon. Guardrail tests, quarantine record aur missing tenant case jama karein. 4) Tenant condition server-side query se bind karein. Unapproved import quarantine mein rakhein aur reviewer ka decision log karein. OWASP 2025 LLM02 disclosure, LLM04 poisoning aur LLM08 vector weaknesses ko alag control rows mein map karein.',
+        (
+            (
+                'Retrieval filter verify karein',
+                '`np-308_review.py` khud banayein. Fixture ka path argument se lein aur JSON parse karein. Python mein tenant aur approved source par filter lagayein, phir limit apply karein. Missing tenant ke liye empty result assert karein.',
+            ),
+            (
+                'IDs ko expected result se milayein',
+                'Kis record ko kyun exclude kiya, IDs ke saath likhein.',
+                'python3 np-308_review.py lab/novaops/assurance/np-308.json',
+                'Apni script likhne ke baad chalayein. Given fixture order mein D1 expected hai. D2 aur D3 output mein nahi hone chahiye.',
+            ),
+            (
+                'Control aur owner assign karein',
+                'Tenant check server-side query mein bind karein. Unapproved source quarantine, review owner aur retest condition likhein.',
+            ),
+        ),
     ),
     'NP-309': (
         'SBOM aur provenance ke saath AI-assisted release gate',
         'Build team ne PayLite SBOM se do synthetic dependencies, advisory snapshot aur signed verification ka simulated result diya hai.',
-        '1) JSON inspect karein. 2) Apni working directory mein np-309_review.py likhein. Input path sys.argv[1] se lein aur json.load se parhein. Python mein purl se dependencies aur offline advisory records join karein. Candidate aur attestation subject compare karein. Phir changed candidate, missing scanner aur valid subject ke test cases banayein. Known-exploited aur reachable match ko human owner ke liye record karein. 3) python3 np-309_review.py lab/novaops/assurance/np-309.json chalayein. Case ID aur result stdout par print karein. Given sample mein mismatch ki wajah se HOLD aur ADVISORY-DEMO-1 ki aik match expected hai. Gate output, policy tests aur short manager summary jama karein. 4) GitHub Actions ya GitLab CI ke draft mein scan ko read-only job aur release authority ko protected approval mein rakhein. AI ko draft triage dein. Gate decision deterministic checks se aaye. SLSA 1.2 provenance aur NIST SSDF 1.1 ke mutabiq reviewer evidence attach karein.',
+        (
+            (
+                'Release evidence compare karein',
+                '`np-309_review.py` khud banayein. Fixture ka path argument se lein aur JSON parse karein. Python mein purl se dependency aur offline advisory join karein. Candidate aur attestation subject compare karein. Changed candidate, missing scanner aur valid subject ki rows add karein.',
+            ),
+            (
+                'Gate result verify karein',
+                'Decision aur us ka sabab alag print karein.',
+                'python3 np-309_review.py lab/novaops/assurance/np-309.json',
+                'Apni script likhne ke baad chalayein. Given fixture mein HOLD aur ADVISORY-DEMO-1 ki aik match expected hai.',
+            ),
+            (
+                'Policy owner ko handoff dein',
+                'Scan ko read-only rakhein. Release approval aur AI triage draft ki boundaries alag likhein. SLSA provenance aur SSDF evidence ko release record se bind karein.',
+            ),
+        ),
     ),
 }

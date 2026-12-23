@@ -222,9 +222,9 @@ BRIEFS = {
     ),
     'NP-207': (
         'Product Security Engineer',
-        'Local PayLite repo, terminal aur Python 3. Is mashq ke input synthetic JSON files hain.',
+        'Local PayLite repo, terminal aur Python 3. Source search ke liye ripgrep ya editor.',
         'NP-201 ke saved notes kholein. Un mein se aik evidence reference is qadam ke handoff mein cite karein.',
-        'STRIDE threat model mein asset, trust boundary aur security concern ko jora jata hai. Scanner output reviewer ke evidence ka aik source hai.',
+        'White-box review mein source aur tests dono parhte hain. Authorization contract yeh batata hai ke kaunsa caller kis receipt ko dekh sakta hai. Fixture expected result deta hai. Application test actual implementation ki behavior check karta hai.',
         'Repo root se neeche command chalayein. File lab/novaops/assurance/np-207.json ka JSON aur case IDs dekhein.',
         'Fixtures ko baseline rakhein. Apni Python script mein input validate karein, har result ke sath case ID print karein aur aik missing-field case add karein.',
         'Matrix mein 1 allow aur 3 deny expected hain. Source citation, verified test output aur aik regression case jama karein.',

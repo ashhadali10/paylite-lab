@@ -245,6 +245,11 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
             "NP-101", "NP-102", "NP-103", "NP-201", "NP-202", "NP-204", "NP-301", "NP-303", "NP-304", "NP-305", "NP-502", "IR-07", "REL-12", "AI-01", "TRIAGE"
         }
         assert set(state["workbooks"]) == {task["id"] for task in career["tasks"] if not task["available"]}
+        for _, _, steps in state["workbooks"].values():
+            assert len(steps) >= 2
+            assert all(len(step) in {2, 4} and all(step) for step in steps)
+        assert any(len(step) == 4 and "np-207_review.py" in step[2]
+                   for step in state["workbooks"]["NP-207"][2])
         assert call("mission", {"mission": "SYS-101", "status": "Manual review required"})[0] == 400
         assert call("mission", {"mission": "SYS-101", "status": "In progress", "evidence": "File owner review"})[0] == 200
         assert call("/api/novaops")[1]["records"]["mission:SYS-101"]["evidence"] == "File owner review"

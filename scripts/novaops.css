@@ -480,3 +480,46 @@ main { width: 100%; margin-block: 0; }
 .level-roadmap strong { display: block; line-height: 1.3; margin: .2rem 0; }
 .learning-brief > ol > li { padding: .8rem 1rem; background: #18212b; border-inline-start: 2px solid #406774; border-radius: .35rem; }
 .learning-brief > ol > li::marker { color: var(--level-cyan); font-weight: 650; }
+
+/* Readable lesson and command layout */
+.learning-brief, .step-body, .workbook-evidence {
+    font-size: 1rem;
+    line-height: 1.65;
+}
+.learning-brief > p, .learning-brief li > p, .step-body p, .learning-brief details p {
+    max-width: 72ch;
+}
+.learning-brief h2 { margin: .8rem 0 .55rem; font-size: 1.2rem; }
+.learning-brief h3 { margin: 0 0 .35rem; font-size: 1.075rem; font-weight: 630; }
+.lab-role { color: var(--level-cyan); font-size: .85rem; margin-bottom: .25rem; }
+.learning-brief details { margin-block: .85rem; }
+.learning-brief .lab-steps { margin: .6rem 0 1rem; }
+.learning-brief .lab-steps > li { margin: .6rem 0 .85rem; }
+.learning-brief .lab-steps > li > p:last-child { margin-bottom: 0; }
+.lab-deliverable {
+    background: #20302c;
+    border-inline-start: 3px solid var(--level-emerald);
+    border-radius: .4rem;
+    padding: .85rem 1rem;
+    margin-block: 1rem;
+}
+.lab-deliverable p:last-child { margin-bottom: 0; }
+.lab-jump { font-size: .875rem; }
+.command-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .35rem .75rem;
+    font-size: .875rem;
+}
+.terminal .command-toolbar button { margin-left: 0; font-size: .82rem; }
+.terminal pre { margin-top: .65rem; }
+.step-body h4 { margin: .85rem 0 .3rem; font-weight: 650; }
+.workbook-evidence textarea { min-height: 8rem; }
+.workbook-evidence button { margin: .25rem .4rem .25rem 0; }
+
+@media (max-width: 600px) {
+    .learning-brief .lab-steps { padding-inline-start: 1.2rem; }
+    .learning-brief .lab-steps > li { padding: .7rem; }
+}

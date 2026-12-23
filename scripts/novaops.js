@@ -162,6 +162,12 @@ function learningBrief(id) {
     proof.append(node("strong", "Kaam kab jama karna hai"), node("p", evidence));
     steps.append(step, follow, proof);
     panel.append(steps);
+    const guidance = Object.hasOwn(state.handoffs, id)
+        ? "Proposed diff aur revised diff mein wohi field ya rule compare karein. Finding ko sirf us waqt close karein jab retest usi revision aur usi requirement ko cover karta ho. Aik aisa result likhein jis par aap changes request karenge."
+        : state.simulations.some(lab => lab.id === id)
+        ? "Faisla submit karne se pehle expected outcome likhein. Simulation ka observed outcome dekh kar batayein ke kaunsa evidence aap ki prediction ko support karta hai aur kis nayi observation par aap faisla badlenge."
+        : "Apne jawab mein teen cheezen alag rakhein: input ka reference, expected behavior aur jo asal mein observe hua. Agar sirf design review hua hai to runtime result ko pending likhein. Follow-up ke liye owner aur acceptance condition dein.";
+    panel.append(detail("Reviewer apna faisla kaise defend kare?", guidance));
     return panel;
 }
 
@@ -431,13 +437,12 @@ function workbookPanel(task) {
 function showLocation() {
     const hash = location.hash.slice(1);
     const taskLevel = levelFor(labIdFromHash(hash));
-    const locked = taskLevel && !levelUnlocked(taskLevel);
-    const workspace = state.training_levels.find(level => level.id === hash) || (locked ? taskLevel : null);
-    const lab = !locked && state.simulations.find(item => item.id === hash);
+    const workspace = state.training_levels.find(level => level.id === hash);
+    const lab = state.simulations.find(item => item.id === hash);
     const areaLink = state.career.areas.find(area => hash === "area-" + area.id);
-    const handoff = !locked && Object.hasOwn(state.handoffs, hash);
-    const triage = !locked && hash === "triage";
-    const active = !locked && (state.workbooks?.[hash] || state.missions.some(m => m.id === hash)) ? hash : null;
+    const handoff = Object.hasOwn(state.handoffs, hash);
+    const triage = hash === "triage";
+    const active = (state.workbooks?.[hash] || state.missions.some(m => m.id === hash)) ? hash : null;
     const groups = {learn: "today", glossary: "roadmap", review: "evidence", archive: "evidence",
         today: "today", tickets: "tickets", roadmap: "roadmap", evidence: "evidence",
         "career-role": "evidence", "career-diagnostic": "evidence"};
@@ -449,7 +454,7 @@ function showLocation() {
     byId("simulation").hidden = !lab;
     byId("handoff").hidden = !handoff;
     byId("triage-workspace").hidden = !triage;
-    if (taskLevel && !locked) {
+    if (taskLevel) {
         const id = labIdFromHash(hash);
         selectedArea = areaFor(findTask(id)).id;
         if (activeLevel() === taskLevel && !labEarned(id)) {

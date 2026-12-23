@@ -58,9 +58,6 @@ def complete_level_task(task):
         db.execute("BEGIN IMMEDIATE")
         records = learner_records(db)
         earned = initialize_levels(db, records)
-        previous = LEVELS[:LEVEL_BY_TASK[task]]
-        if any(item not in earned for level in previous for item in level["tasks"]):
-            raise ValueError("Pichlay level ki tamam labs mukammal karein")
         if task in earned:
             return earned
         proof = level_proof(task, records)

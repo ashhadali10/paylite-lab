@@ -35,3 +35,5 @@ AppSec ke liye pehla portfolio package NP-201, NP-207 aur NP-208 se banayein. De
 
 ## Level training
 Mera Safar ab chaar sequential levels dikhata hai. Aaj ka starting task Level 1 ke andar NP-201 hai. Historical P0–P3 strategy aur role mapping ab bhi evidence view aur reference pages mein hai. Level badges local training milestones hain. Nayi lab mark karne ke liye saved evidence, aur lab ke mutabiq passed check ya acceptance handoff chahiye. Written evidence ke liye manual review label rehta hai.
+
+Tamam levels ab aik saath available hain. Level order recommended hai. Badge aur rank evidence-based completion se milte hain.

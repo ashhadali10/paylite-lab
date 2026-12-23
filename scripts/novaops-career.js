@@ -71,11 +71,6 @@ function activeLevel() {
     return state.training_levels.find(level => levelProgress(level) < level.tasks.length);
 }
 
-function levelUnlocked(level) {
-    const current = activeLevel();
-    return !current || state.training_levels.indexOf(level) <= state.training_levels.indexOf(current);
-}
-
 function levelNextTask(level) {
     const pending = (level?.tasks || []).filter(id => !labEarned(id));
     let saved;
@@ -448,19 +443,18 @@ function renderTrainingHome() {
     for (const [i, step] of levels.entries()) {
         const completed = levelProgress(step) === step.tasks.length;
         const active = step === current;
-        const item = node("li", null, {"data-state": completed ? "earned" : active ? "current" : "locked"});
+        const item = node("li", null, {"data-state": completed ? "earned" : active ? "current" : "available"});
         const dot = node("span", completed ? "✓" : String(i + 1), {class:"level-dot", "aria-hidden":"true"});
         const label = node("span");
-        label.append(node("strong", "Level " + (i + 1)), node("small", completed ? "Badge unlock" : active ? "Jaari hai" : "Locked"));
-        if (levelUnlocked(step)) {
-            const anchor = link("", levelPath(step));
-            if (active) anchor.setAttribute("aria-current", "step");
-            anchor.append(dot, label);
-            item.append(anchor);
-        } else item.append(dot, label);
+        label.append(node("small", "Level " + (i + 1)), node("strong", step.title),
+            node("small", completed ? "✓ Badge hasil" : levelProgress(step) + " / " + step.tasks.length + " labs"));
+        const anchor = link("", levelPath(step));
+        if (active) anchor.setAttribute("aria-current", "step");
+        anchor.append(dot, label);
+        item.append(anchor);
         roadmap.append(item);
     }
-    byId("today").replaceChildren(card, roadmap, link("Meri taraqqi aur evidence →", "#evidence"));
+    byId("today").replaceChildren(card, node("h2", "Apna level chunain"), roadmap, link("Meri taraqqi aur evidence →", "#evidence"));
 }
 
 function renderLevelWorkspace(level) {
@@ -471,15 +465,6 @@ function renderLevelWorkspace(level) {
     const heading = node("div", null, {class:"level-intro"});
     heading.append(node("p", "Level " + (index + 1) + " · " + level.rank, {class:"path-eyebrow"}),
         node("h1", level.title, {tabindex:"-1"}), node("p", level.summary));
-    if (!levelUnlocked(level)) {
-        const current = activeLevel();
-        heading.append(node("p", "Yeh level locked hai. Pehle " +
-            current.id.replace("level-", "Level ") + " ki baqi labs mukammal karein."),
-            node("a", "Active level kholein →", {href:levelPath(current), class:"primary-link level-cta"}));
-        intro.append(heading);
-        workspace.append(intro);
-        return;
-    }
     const done = levelProgress(level);
     const status = node("div", null, {class:"rank-panel"});
     status.append(progressMeter("Is level ki progress", done, level.tasks.length), overallProgress());
@@ -518,7 +503,7 @@ function renderLabCompletion() {
     const panel = byId("lab-completion");
     const id = labIdFromHash(location.hash.slice(1));
     const level = levelFor(id);
-    panel.hidden = !level || !levelUnlocked(level);
+    panel.hidden = !level;
     panel.replaceChildren();
     if (panel.hidden) return;
     const task = findTask(id);
@@ -527,7 +512,8 @@ function renderLabCompletion() {
     const ready = proof.kind === "done";
     panel.append(node("h2", "Lab completion"), node("p", labState(task).label));
     if (earned) {
-        const next = nextTask();
+        const withinLevel = levelNextTask(level);
+        const next = withinLevel ? {task: withinLevel} : nextTask();
         if (levelProgress(level) === level.tasks.length) {
             panel.append(node("p", "✓ Badge unlock · " + level.rank, {class:"level-achievement"}));
         }

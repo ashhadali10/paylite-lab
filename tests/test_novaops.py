@@ -325,7 +325,7 @@ def test_cloud_check_scopes_exact_synthetic_resource(tmp_path, monkeypatch):
     assert not novaops.verify("NP-103")["passed"]
 
 
-def test_level_unlock_requires_all_labs_and_persists(tmp_path, monkeypatch):
+def test_open_levels_require_evidence_and_persist(tmp_path, monkeypatch):
     monkeypatch.setattr(academy, "DB", tmp_path / "learner.sqlite3")
     state = novaops.overview()
     levels = state["training_levels"]
@@ -343,12 +343,11 @@ def test_level_unlock_requires_all_labs_and_persists(tmp_path, monkeypatch):
                            [(key, json.dumps(value)) for key, value in values.items()])
 
     submit("NP-207")
-    with pytest.raises(ValueError, match="Pichlay level"):
-        novaops.save("level-complete", {"mission": "NP-207"})
+    assert novaops.save("level-complete", {"mission": "NP-207"}) == {"NP-207": "manual"}
 
     submit("SYS-101")
-    assert novaops.save("level-complete", {"mission": "SYS-101"}) == {"SYS-101": "manual"}
-    assert novaops.save("level-complete", {"mission": "SYS-101"}) == {"SYS-101": "manual"}
+    assert novaops.save("level-complete", {"mission": "SYS-101"}) == {"NP-207": "manual", "SYS-101": "manual"}
+    assert novaops.save("level-complete", {"mission": "SYS-101"}) == {"NP-207": "manual", "SYS-101": "manual"}
 
     store_records({"level-achievements": {id: "checked" for id in levels[0]["tasks"] if id != "NP-103"}})
     submit("NP-103")

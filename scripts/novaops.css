@@ -472,3 +472,11 @@ main { width: 100%; margin-block: 0; }
     .level-lab-row { flex-direction: column; gap: .45rem; }
     .level-lab-row .path-status { align-self: start; }
 }
+
+.training-home > h2 { margin-top: 1.4rem; font-size: 1.12rem; }
+.level-roadmap li { padding: 0; align-items: stretch; }
+.level-roadmap a { align-items: flex-start; padding: .85rem; border-radius: inherit; }
+.level-roadmap a:hover { background: #23323c; }
+.level-roadmap strong { display: block; line-height: 1.3; margin: .2rem 0; }
+.learning-brief > ol > li { padding: .8rem 1rem; background: #18212b; border-inline-start: 2px solid #406774; border-radius: .35rem; }
+.learning-brief > ol > li::marker { color: var(--level-cyan); font-weight: 650; }

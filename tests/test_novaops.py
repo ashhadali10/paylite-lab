@@ -215,6 +215,16 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         assert cloud["passed"] and len(cloud["checks"]) == 6
         assert review("NP-301", "signoff", outcome="accept", note="Review staging coverage before enforcement.")[0] == 200
 
+        assert review("NP-204", "finding", **finding)[0] == 200
+        revision = handoff_path / "kubernetes" / "revision.json"
+        good_pod = revision.read_text()
+        unsafe_pod = json.loads(good_pod)
+        unsafe_pod["pod"]["privileged"] = True
+        unsafe_pod["identity"].pop("automount_token")
+        revision.write_text(json.dumps(unsafe_pod))
+        assert {r["title"] for r in review("NP-204", "check")[1]["check"]["checks"] if not r["passed"]} == {"pod.privileged", "identity.automount_token"}
+        revision.write_text(good_pod)
+        assert review("NP-204", "check")[1]["check"]["passed"]
         state = call("/api/novaops")[1]
         assert state["records"]["handoff:NP-201"]["signoff"]["outcome"] == "accept"
         career = state["career"]
@@ -225,7 +235,7 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         assert career["consulting"]["role"] == "consultant"
         assert len(career["consulting"]["capabilities"]) == 8
         assert {task["id"] for task in career["tasks"] if task["available"]} == {
-            "NP-101", "NP-102", "NP-103", "NP-201", "NP-202", "NP-301", "NP-303", "NP-304", "NP-305", "NP-502", "IR-07", "REL-12", "AI-01", "TRIAGE"
+            "NP-101", "NP-102", "NP-103", "NP-201", "NP-202", "NP-204", "NP-301", "NP-303", "NP-304", "NP-305", "NP-502", "IR-07", "REL-12", "AI-01", "TRIAGE"
         }
         task_ids = [task["id"] for task in career["tasks"]]
         assert len(task_ids) == len(set(task_ids))

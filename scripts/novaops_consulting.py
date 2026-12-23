@@ -42,7 +42,7 @@ MODULES = {
     "AI-01": (("standards", "architecture"), "AI-assisted triage ko bhi SDLC policy mein cover karein. Sanitized inputs, evidence validation aur human approval ka owner specify karein.",
               "Approved use boundary aur rollout decision.", "Draft authority aur production action approval separate test cases hon."),
     "NP-204": (("architecture", "cloud"), "Kubernetes staging design mein workload identity, network boundary, break-glass aur rollback ownership map karein.",
-               "Proposed trust boundary diagram aur rollout checklist.", "Future staging lab mein positive connectivity, denied paths aur availability verify hongi."),
+               "Proposed trust boundary diagram aur rollout checklist.", "Local snapshot checks ke baad staging connectivity, runtime signals aur availability separately verify karein."),
     "NP-301": (("cloud", "standards"), "AWS design review mein environment boundary, IAM ownership, Terraform drift aur monitoring controls ko planned change se link karein.",
                "S3 plan finding, offline CI gate matrix aur staged enforcement note.", "Fixture par allow, hold aur block compare karein. Provider verification aur account-level controls ka scope alag note karein."),
     "NP-302": (("cloud", "architecture"), "Azure design stakeholders ke saath Entra identity, RBAC aur staging policy scope map karein. AWS ya GCP ke exact equivalents assume na karein.",

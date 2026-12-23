@@ -1,0 +1,27 @@
+{
+  "pod": {
+    "privileged": false,
+    "allow_privilege_escalation": false,
+    "run_as_non_root": true,
+    "host_network": false,
+    "host_pid": false,
+    "host_ipc": false,
+    "host_path_mounts": [],
+    "drop_capabilities": [
+      "ALL"
+    ],
+    "add_capabilities": [],
+    "read_only_root_filesystem": true
+  },
+  "identity": {
+    "service_account": "receipt-worker",
+    "rbac_grants": []
+  },
+  "network": {
+    "default_deny_ingress": true,
+    "egress_allow": [
+      "cluster-dns",
+      "receipt-api"
+    ]
+  }
+}

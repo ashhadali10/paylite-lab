@@ -12,7 +12,10 @@ from scripts.novaops_cloud_guardrail import CLOUD_REVIEW, guardrail_checks, plan
 
 ROOT = Path(__file__).resolve().parents[1] / "lab" / "novaops" / "handoffs"
 
+from scripts.novaops_kubernetes import KUBERNETES_REVIEW, matches_control, workload_checks
+
 REVIEWS = {
+    "NP-204": KUBERNETES_REVIEW,
     "NP-301": CLOUD_REVIEW,
     "NP-201": {
         "folder": "receipt",
@@ -290,6 +293,7 @@ def sdlc_checks(policy):
 
 
 REVIEW_RUNNERS = {
+    "NP-204": (matches_control, workload_checks),
     "NP-301": (plan_decision, guardrail_checks),
     "NP-201": (render_receipt, receipt_checks),
     "NP-202": (gate_decision, release_checks),

@@ -15,7 +15,10 @@
 <header class="topbar">
 <a class="brand" href="#today"><span class="brand-mark" aria-hidden="true">N</span><span><strong>Northstar Security</strong><small>NovaPay Global</small></span></a>
 <nav aria-label="Asal navigation">
-<a href="#today">Aaj</a><a href="#roadmap">Roadmap</a><a href="#tickets">Labs</a><a href="#evidence">Meri Taraqqi</a>
+<a href="#today"><span>Aaj</span><small>Apna agla kaam</small></a>
+<a href="#roadmap"><span>Roadmap</span><small>Junior se professional</small></a>
+<a href="#tickets"><span>Labs</span><small>Security practice</small></a>
+<a href="#evidence"><span>Meri Taraqqi</span><small>Skills aur evidence</small></a>
 </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -23,6 +26,7 @@
 <div id="view-today">
 <section id="today" class="workday"><div id="spotlight"></div><aside id="plan" aria-label="Aaj ka learning plan"></aside></section>
 <div id="home-utilities" class="quick-links" aria-label="Parhai ke shortcuts"></div>
+<section id="home-practice" aria-label="Seedha practice kholein"></section>
 <details id="learn" class="surface"><summary>Parhai ka plan aur shuruati jaiza</summary>
 <form id="placement"><h3>Shuruati jaiza</h3><div id="questions"></div><button>Jawab check karein</button><p id="score" role="status"></p></form>
 <form id="preferences"><h3>Apna waqt aur maqsad</h3>
@@ -42,7 +46,8 @@
 <div id="view-tickets" hidden>
 <section id="tickets">
 <div id="lab-index">
-<div class="section-head"><h2>Security Labs</h2></div>
+<div class="section-head"><div><h2>Security Labs</h2><p class="meta">Area chunain ya tamam tickets mein search karein.</p></div>
+<label class="lab-search">Lab dhoondhein <input id="lab-search" type="search" placeholder="Misal · Kubernetes ya NP-204"></label></div>
 <div class="lab-directory"><div id="lab-categories" class="category-list" aria-label="Lab ka security area"></div>
 <section id="lab-directory" class="surface" aria-label="Selected area ke labs"></section></div>
 </div>

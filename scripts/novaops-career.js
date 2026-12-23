@@ -178,7 +178,21 @@ function renderCareerHome(next) {
     }
     const available = state.career.tasks.filter(task => task.available && currentRoleAreas().includes(task.area));
     const completed = available.filter(task => waypoint(task).kind === "done").length;
-    if (available.length) plan.append(node("p", `Role ki taraqqi · ${completed}/${available.length} available qadamon ka evidence ya check`, {class: "meta workday-progress"}));
+    if (available.length) {
+        const progressText = `${completed} / ${available.length} qadamon ka evidence ya check`;
+        const meter = node("progress", progressText, {max: available.length, value: completed, "aria-label": "Role ki practice progress"});
+        plan.append(node("p", progressText, {class: "meta workday-progress"}), meter);
+    }
+    const practice = byId("home-practice");
+    const cards = node("div", null, {class: "practice-grid"});
+    for (const id of ["NP-201", "NP-204", "NP-301"]) {
+        const task = state.career.tasks.find(item => item.id === id);
+        const card = node("a", null, {class: "practice-card", href: taskPath(task)});
+        card.append(node("span", areaFor(task).title.replace(" Labs", ""), {class: "path-eyebrow"}),
+            node("strong", task.title), node("span", waypoint(task).label, {class: "meta"}));
+        cards.append(card);
+    }
+    practice.replaceChildren(node("h2", "Seedha practice karein"), cards);
     const extras = byId("home-utilities");
     const links = [link("Role badlein", "#career-role"), link("Poora roadmap", "#roadmap"),
         link(`Recall · ${dueMissions().length} sawal`, "#review")];
@@ -195,31 +209,41 @@ function renderLabDirectory() {
     const areas = state.career.areas;
     if (!selectedArea) selectedArea = currentRoleAreas()[0];
     const active = areas.find(area => area.id === selectedArea);
+    const search = byId("lab-search");
+    const query = search.value.trim().toLowerCase();
     const categories = byId("lab-categories");
     const list = byId("lab-directory");
     categories.replaceChildren();
     for (const area of areas) {
-        const button = node("button", area.title, {type: "button", "aria-controls": "lab-directory", "aria-pressed": String(area.id === selectedArea)});
+        const button = node("button", area.title, {type: "button", "aria-controls": "lab-directory", "aria-pressed": String(!query && area.id === selectedArea)});
         button.addEventListener("click", () => {
             selectedArea = area.id;
+            search.value = "";
             renderLabDirectory();
             categories.querySelector('[aria-pressed="true"]').focus();
         });
         categories.append(button);
     }
-    list.replaceChildren(node("h3", active.title), node("p", active.summary, {class: "meta"}));
-    const tasks = state.career.tasks.filter(task => task.area === active.id);
+    const tasks = state.career.tasks.filter(task => query ?
+        [task.id, task.title, task.task, areaFor(task).title, areaFor(task).topics].join(" ").toLowerCase().includes(query) :
+        task.area === active.id);
+    list.replaceChildren(node("h3", query ? "Search ke results" : active.title),
+        node("p", query ? `${tasks.length} tickets mile` : active.summary, {class: "meta", role: "status"}));
     const items = node("ul", null, {class: "path-list"});
     for (const task of tasks) {
         const item = node("li", null, {class: "catalog-row"});
         const overview = node("div");
         const heading = node("h4");
-        heading.append(link(task.title, taskPath(task)));
-        overview.append(heading, node("p", task.task));
+        const title = link(task.title, taskPath(task));
+        heading.append(title);
+        overview.append(node("p", `${task.id} · ${state.career.levels.find(level => level.id === task.level).title}`, {class: "path-eyebrow"}),
+            heading, node("p", task.task));
         item.append(overview, taskState(task));
         items.append(item);
     }
-    list.append(items, detail("Is area ke topics", active.topics));
+    list.append(items);
+    if (!tasks.length) list.append(node("p", "Koi ticket nahi mila. Doosra lafz ya ticket ID try karein."));
+    if (!query) list.append(detail("Is area ke topics", active.topics));
 }
 
 function renderRoleProgress(next) {

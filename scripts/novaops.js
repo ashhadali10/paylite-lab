@@ -385,7 +385,10 @@ function showLocation() {
     byId("handoff").hidden = !handoff;
     if (active) selectedArea = areaFor(state.career.tasks.find(task => task.id === active)).id;
     if (lab || handoff) selectedArea = areaFor(state.career.tasks.find(task => task.id === hash)).id;
-    if (areaLink) selectedArea = areaLink.id;
+    if (areaLink) {
+        selectedArea = areaLink.id;
+        byId("lab-search").value = "";
+    }
     if (hash === "tickets" || areaLink) renderLabDirectory();
     byId("lab-index").hidden = Boolean(lab || handoff || active);
     if (lab) renderSimulation(lab);
@@ -404,6 +407,11 @@ function showLocation() {
 }
 
 function init() {
+    byId("lab-search").addEventListener("input", renderLabDirectory);
+    document.querySelector(".skip").addEventListener("click", event => {
+        event.preventDefault();
+        byId("main").focus();
+    });
     initCareerRole();
     renderOverview();
     renderReferenceMaterial();

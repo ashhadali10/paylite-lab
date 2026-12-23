@@ -71,6 +71,42 @@ MODULES = {
                 "Detection plan, example trace aur false-positive guardrail.", "Observation aur inference ko alag rakhein aur alert validation ka owner dein."),
     "SYS-104": (("standards", "cloud"), "Storage access controls aur secure deletion requirement design review mein cover karein. NIST SP 800-88 scope media aur encryption state ke saath cite karein.",
                 "Tenant access map, deletion procedure aur verification evidence.", "Deletion claim ki scope media type aur crypto erasure ke hisaab se narrow karein."),
+    'NP-206': (
+        ('testing', 'architecture'),
+        'Authorized assessment ka scope aur vendor findings ka handoff tayyar karein.',
+        'Expected 4 reports, 1 out of scope aur 1 duplicate pair. Sanitized intake script ka output, vendor handoff aur retest matrix jama karein.',
+        'Interview mein input, control decision, output aur aik limitation ko apne evidence se explain karein.',
+    ),
+    'NP-207': (
+        ('testing', 'architecture'),
+        'Source trace aur security contract tests se generated patch ka jaiza lein.',
+        'Matrix mein 1 allow aur 3 deny expected hain. Source citation, verified test output aur aik regression case jama karein.',
+        'Interview mein input, control decision, output aur aik limitation ko apne evidence se explain karein.',
+    ),
+    'NP-306': (
+        ('testing', 'architecture'),
+        'Endpoint, network aur cloud signals se incident timeline aur alert quality measure karein.',
+        '18 second detect aur 42 second respond expected hain. D2 manual review mein jana chahiye. Timeline, Python output aur incident owner ko diya gaya handoff jama karein.',
+        'Interview mein input, control decision, output aur aik limitation ko apne evidence se explain karein.',
+    ),
+    'NP-307': (
+        ('testing', 'architecture'),
+        'Browser ya agent ke tool intent par server-side authorization aur budget validate karein.',
+        'Expected 1 allow aur 4 deny. Policy tests, reason-coded deny log aur operator ko alert bhejne ki condition jama karein.',
+        'Interview mein input, control decision, output aur aik limitation ko apne evidence se explain karein.',
+    ),
+    'NP-308': (
+        ('testing', 'architecture'),
+        'Data source approval, tenant scope aur result budget ko local assertions se enforce karein.',
+        'Given order mein D1 expected hai. D2 aur D3 kabhi return nahi hon. Guardrail tests, quarantine record aur missing tenant case jama karein.',
+        'Interview mein input, control decision, output aur aik limitation ko apne evidence se explain karein.',
+    ),
+    'NP-309': (
+        ('testing', 'architecture'),
+        'Dependency advisory aur build evidence ko release decision mein jorein.',
+        'Given sample mein mismatch ki wajah se HOLD aur ADVISORY-DEMO-1 ki aik match expected hai. Gate output, policy tests aur short manager summary jama karein.',
+        'Interview mein input, control decision, output aur aik limitation ko apne evidence se explain karein.',
+    ),
     "SYS-105": (("testing", "standards"), "Systems code (Go, Rust, C, C++) ka security review checklist banayein. Agent-generated changes ka diff, tests aur security validation alag evidence karein.",
                 "Review checklist, fuzzing plan aur agent-review record.", "Memory safety, parsing aur error handling ke liye concrete checks likhein."),
 }

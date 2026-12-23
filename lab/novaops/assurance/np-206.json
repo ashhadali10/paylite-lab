@@ -1,0 +1,36 @@
+{
+  "approved_assets": [
+    "receipts-api",
+    "receipt-worker"
+  ],
+  "reports": [
+    {
+      "id": "R-1",
+      "asset": "receipts-api",
+      "build": "r17",
+      "fingerprint": "receipt-access",
+      "source": "bug-bounty"
+    },
+    {
+      "id": "R-2",
+      "asset": "receipts-api",
+      "build": "r17",
+      "fingerprint": "receipt-access",
+      "source": "vendor"
+    },
+    {
+      "id": "R-3",
+      "asset": "receipt-worker",
+      "build": "r17",
+      "fingerprint": "crash-telemetry",
+      "source": "responsible-disclosure"
+    },
+    {
+      "id": "R-4",
+      "asset": "partner-prod",
+      "build": "unknown",
+      "fingerprint": "unknown",
+      "source": "issue"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "events": [
+    {
+      "id": "E1",
+      "source": "sysmon",
+      "second": 0,
+      "kind": "activity",
+      "case": "PAY-17"
+    },
+    {
+      "id": "E2",
+      "source": "suricata",
+      "second": 18,
+      "kind": "alert",
+      "case": "PAY-17"
+    },
+    {
+      "id": "E3",
+      "source": "azure-audit",
+      "second": 60,
+      "kind": "response",
+      "case": "PAY-17"
+    },
+    {
+      "id": "E4",
+      "source": "m365-audit",
+      "second": 80,
+      "kind": "activity",
+      "case": "MAINT-3"
+    }
+  ],
+  "draft_claims": [
+    {
+      "id": "D1",
+      "evidence": "E2"
+    },
+    {
+      "id": "D2",
+      "evidence": "missing"
+    }
+  ]
+}

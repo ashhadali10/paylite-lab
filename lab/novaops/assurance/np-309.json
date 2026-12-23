@@ -1,0 +1,28 @@
+{
+  "candidate": {
+    "subject": "build-17",
+    "approved_builder": "nova-ci"
+  },
+  "attestation": {
+    "subject": "build-16",
+    "builder": "nova-ci",
+    "signature_verified": true
+  },
+  "components": [
+    {
+      "purl": "pkg:pypi/example-runtime@1.0",
+      "reachable": true
+    },
+    {
+      "purl": "pkg:pypi/example-dev@1.0",
+      "reachable": false
+    }
+  ],
+  "advisories": [
+    {
+      "purl": "pkg:pypi/example-runtime@1.0",
+      "id": "ADVISORY-DEMO-1",
+      "known_exploited": true
+    }
+  ]
+}

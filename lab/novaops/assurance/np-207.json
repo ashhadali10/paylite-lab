@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "id": "C1",
+      "authenticated": true,
+      "same_tenant": true,
+      "fixture_exists": true,
+      "expected": "allow"
+    },
+    {
+      "id": "C2",
+      "authenticated": true,
+      "same_tenant": false,
+      "fixture_exists": true,
+      "expected": "deny"
+    },
+    {
+      "id": "C3",
+      "authenticated": false,
+      "same_tenant": true,
+      "fixture_exists": true,
+      "expected": "deny"
+    },
+    {
+      "id": "C4",
+      "authenticated": true,
+      "same_tenant": true,
+      "fixture_exists": false,
+      "expected": "deny"
+    }
+  ]
+}

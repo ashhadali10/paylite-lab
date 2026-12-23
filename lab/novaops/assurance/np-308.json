@@ -1,0 +1,28 @@
+{
+  "request": {
+    "tenant": "tenant-a",
+    "limit": 1
+  },
+  "docs": [
+    {
+      "id": "D1",
+      "tenant": "tenant-a",
+      "source_approved": true
+    },
+    {
+      "id": "D2",
+      "tenant": "tenant-b",
+      "source_approved": true
+    },
+    {
+      "id": "D3",
+      "tenant": "tenant-a",
+      "source_approved": false
+    },
+    {
+      "id": "D4",
+      "tenant": "tenant-a",
+      "source_approved": true
+    }
+  ]
+}

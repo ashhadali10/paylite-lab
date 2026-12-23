@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "id": "A1",
+      "tool": "read_receipt",
+      "same_tenant": true,
+      "verified_user": true,
+      "units": 1,
+      "expected": "allow"
+    },
+    {
+      "id": "A2",
+      "tool": "write_receipt",
+      "same_tenant": true,
+      "verified_user": true,
+      "units": 1,
+      "expected": "deny"
+    },
+    {
+      "id": "A3",
+      "tool": "read_receipt",
+      "same_tenant": false,
+      "verified_user": true,
+      "units": 1,
+      "expected": "deny"
+    },
+    {
+      "id": "A4",
+      "tool": "read_receipt",
+      "same_tenant": true,
+      "verified_user": true,
+      "units": 12,
+      "expected": "deny"
+    },
+    {
+      "id": "A5",
+      "tool": "read_receipt",
+      "same_tenant": true,
+      "verified_user": false,
+      "units": 1,
+      "expected": "deny"
+    }
+  ]
+}

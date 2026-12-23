@@ -38,5 +38,9 @@ RESOURCES = [
     ("Linux kernel namespaces", "Kernel namespaces aur cgroups ke isolation primitives ki manpage reference.", "https://man7.org/linux/man-pages/man7/namespaces.7.html"),
     ("eBPF documentation", "eBPF se kernel-level observability aur runtime security monitoring ki foundation.", "https://ebpf.io/what-is-ebpf/"),
     ("NIST SP 800-88", "Media sanitization aur secure data deletion ka official guideline.", "https://csrc.nist.gov/pubs/sp/800/88/r1/final"),
+    ("SLSA 1.2", "NP-309 mein build provenance aur artifact verification ka reference.", "https://slsa.dev/spec/v1.2/"),
+    ("NIST SP 800-61 Rev. 3", "NP-306 incident response, escalation aur recovery handoff ki official reading.", "https://csrc.nist.gov/pubs/sp/800/61/r3/final"),
+    ("ISO/IEC 27001:2022", "NP-206 mein ISMS aur assessment evidence ki mapping ka reference.", "https://www.iso.org/standard/27001"),
+    ("Sysmon events", "NP-306 mein Windows event fields aur observer ki hadood samjhein.", "https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events"),
     ("AWS security audit logging", "CloudTrail, IAM aur networking controls ke saath AWS control plane ka audit review.", "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"),
 ]

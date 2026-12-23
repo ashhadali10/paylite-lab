@@ -123,6 +123,7 @@ function buildHandoff(ticket) {
         snippet.append(node("strong", title), node("p", context));
         theory.append(snippet);
     }
+    if (ticket.id === "NP-301") theory.append(link("AWS Block Public Access", "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"), " · ", link("Terraform plan JSON", "https://developer.hashicorp.com/terraform/internals/json-format"));
     const flow = node("p", ticket.flow.join(" → "), {class: "review-flow"});
     work.append(flow, reviewSourcePanel(ticket, revision), handoffUpdates(ticket));
     notes.append(theory, detail("Ishara", ticket.hint), consultingPanel(ticket.id));

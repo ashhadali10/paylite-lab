@@ -7,10 +7,13 @@ from difflib import unified_diff
 from inspect import getsource
 from pathlib import Path
 
+from scripts.novaops_cloud_guardrail import CLOUD_REVIEW, guardrail_checks, plan_decision
+
 
 ROOT = Path(__file__).resolve().parents[1] / "lab" / "novaops" / "handoffs"
 
 REVIEWS = {
+    "NP-301": CLOUD_REVIEW,
     "NP-201": {
         "folder": "receipt",
         "title": "PayLite receipt export ka security review",
@@ -287,6 +290,7 @@ def sdlc_checks(policy):
 
 
 REVIEW_RUNNERS = {
+    "NP-301": (plan_decision, guardrail_checks),
     "NP-201": (render_receipt, receipt_checks),
     "NP-202": (gate_decision, release_checks),
     "NP-303": (evidence_decision, audit_checks),

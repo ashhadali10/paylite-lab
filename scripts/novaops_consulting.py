@@ -44,7 +44,7 @@ MODULES = {
     "NP-204": (("architecture", "cloud"), "Kubernetes staging design mein workload identity, network boundary, break-glass aur rollback ownership map karein.",
                "Proposed trust boundary diagram aur rollout checklist.", "Future staging lab mein positive connectivity, denied paths aur availability verify hongi."),
     "NP-301": (("cloud", "standards"), "AWS design review mein environment boundary, IAM ownership, Terraform drift aur monitoring controls ko planned change se link karein.",
-               "Proposed cloud guardrail register aur rollback trigger.", "Future provider verification mein effective policy aur observed events dono compare honge."),
+               "S3 plan finding, offline CI gate matrix aur staged enforcement note.", "Fixture par allow, hold aur block compare karein. Provider verification aur account-level controls ka scope alag note karein."),
     "NP-302": (("cloud", "architecture"), "Azure design stakeholders ke saath Entra identity, RBAC aur staging policy scope map karein. AWS ya GCP ke exact equivalents assume na karein.",
                "Proposed identity map, provider differences aur rollout owner.", "Future test mein staging dry run aur escalation path evaluate hoga."),
     "NP-401": (("testing", "architecture"), "RAG retrieval, generation aur tool action ki boundaries ko release-gate report mein traceable banayein.",

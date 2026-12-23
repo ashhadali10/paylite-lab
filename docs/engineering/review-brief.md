@@ -23,3 +23,13 @@ python3 -m scripts.novaops_handoff check NP-303
 ```
 
 Git diff exit 1 deta hai jab snapshots different hon. Verifier ka 0 pass aur 1 fail signal hai. Approved scope local fixtures aur synthetic receipt hai. Local verification actual hosted CI ya regulatory sign-off ko cover nahi karti.
+
+## Senior Cloud Security review · NP-301
+
+Bilal ki synthetic Terraform plan diff aur S3 guardrail policy compare karein. Known-safe change, disabled flag, unknown value, replacement aur unrelated resource ke outcomes reason karein. Staging monitor se enforcement ka owner aur rollback trigger apne handoff mein likhein.
+
+```bash
+python3 -m scripts.novaops_handoff check NP-301
+```
+
+Yeh focused Git/CI training fixture hai. Terraform provider aur AWS account se koi connection nahi hota. [Terraform plan JSON](https://developer.hashicorp.com/terraform/internals/json-format), [AWS S3 Block Public Access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)

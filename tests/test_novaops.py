@@ -203,6 +203,18 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         assert pilot["attempts"][-1]["outcome"]["rows"][-1] == ["Leadership decision", "Pilot recommendation tayyar"]
         assert call("role", {"role": "consultant"})[1]["id"] == "consultant"
 
+        assert review("NP-301", "finding", **finding)[0] == 200
+        revision = handoff_path / "aws-guardrail" / "revision.json"
+        original_plan = revision.read_text()
+        original_data = json.loads(original_plan)
+        original_data["resource_changes"][0]["change"]["after_unknown"]["block_public_policy"] = True
+        revision.write_text(json.dumps(original_data))
+        assert review("NP-301", "check")[1]["check"]["checks"][0]["observed"] == "hold"
+        revision.write_text(original_plan)
+        cloud = review("NP-301", "check")[1]["check"]
+        assert cloud["passed"] and len(cloud["checks"]) == 6
+        assert review("NP-301", "signoff", outcome="accept", note="Review staging coverage before enforcement.")[0] == 200
+
         state = call("/api/novaops")[1]
         assert state["records"]["handoff:NP-201"]["signoff"]["outcome"] == "accept"
         career = state["career"]
@@ -213,7 +225,7 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         assert career["consulting"]["role"] == "consultant"
         assert len(career["consulting"]["capabilities"]) == 8
         assert {task["id"] for task in career["tasks"] if task["available"]} == {
-            "NP-101", "NP-102", "NP-103", "NP-201", "NP-202", "NP-303", "NP-304", "NP-305", "NP-502", "IR-07", "REL-12", "AI-01", "TRIAGE"
+            "NP-101", "NP-102", "NP-103", "NP-201", "NP-202", "NP-301", "NP-303", "NP-304", "NP-305", "NP-502", "IR-07", "REL-12", "AI-01", "TRIAGE"
         }
         task_ids = [task["id"] for task in career["tasks"]]
         assert len(task_ids) == len(set(task_ids))

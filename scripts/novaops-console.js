@@ -188,8 +188,6 @@ function runReport(lab, run) {
     }, error)));
     const actions = node("div", null, {class: "sim-actions"});
     actions.append(download, retry);
-    const next = nextTask();
-    if (next && next.task.id !== lab.id) actions.append(node("a", "Agla qadam →", {href: taskPath(next.task), class: "primary-link"}));
     report.append(actions, error);
     return report;
 }
@@ -215,7 +213,7 @@ function renderSimulation(lab, showFeedback = false, focus = false) {
         const attrs = index < run.attempts.length ? {"data-done": ""} : index === run.attempts.length ? {"aria-current": "step"} : {};
         rail.append(node("li", `${index + 1}. ${item.title}`, attrs));
     }
-    root.replaceChildren(link("← Mera safar", "#today"), mast, learningBrief(lab.id), rail);
+    root.replaceChildren(link("← Level workspace", levelPath(levelFor(lab.id))), mast, learningBrief(lab.id), rail);
     const scope = detail("Scope aur prerequisites", lab.preflight);
     scope.append(node("p", lab.boundary));
     if (lab.id === "AI-01") scope.append(

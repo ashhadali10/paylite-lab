@@ -192,7 +192,7 @@ function lessonStep(step, index, mission) {
 function missionPanel(m) {
     const pane = node("article", null, {id: m.id, class: "mission", tabindex: "-1"});
     const task = state.career.tasks.find(item => item.id === m.id);
-    pane.append(link("← Mera safar", "#today"));
+    pane.append(link("← Level workspace", levelPath(levelFor(m.id))));
     const intro = node("div", null, {class: "mission-intro"});
     intro.append(node("p", areaFor(task).title + " · " + m.id, {class: "path-eyebrow"}),
         node("h2", m.title),
@@ -213,7 +213,7 @@ function missionPanel(m) {
     pane.append(detail("Misaali evidence ka format",
         "Observation · source ya check ka reference. Asar · kaunsa business kaam affect hota hai. Faisla · proposed control, owner aur retest. Hadood · abhi kaunsa claim confirm nahi hua."));
     if (m.reading) pane.append(link(...m.reading));
-    if (m.id === "NP-102") pane.append(triagePanel());
+    if (m.id === "NP-102") pane.append(link("Scanner triage ki lab kholein →", "#triage"));
     const checkResult = node("p", "", {role: "status"});
     const showResult = () => {
         const check = record("check", m.id);
@@ -249,12 +249,7 @@ function missionPanel(m) {
     submit(form, async data => {
         state.records["mission:" + m.id] = await save("mission", {...data, mission: m.id});
         renderOverview();
-        const result = waypoint(task);
-        savedState.replaceChildren(node("p", result.label));
-        const next = nextTask();
-        if (result.kind === "done" && next && next.task.id !== task.id) {
-            savedState.append(node("a", "Agla qadam → " + next.task.title, {href: taskPath(next.task), class: "primary-link"}));
-        } else if (result.kind === "done") savedState.append(link("Apna safar dekhein →", "#today"));
+        savedState.replaceChildren(node("p", labState(task).label));
     });
     pane.append(form);
     return pane;
@@ -296,8 +291,9 @@ function renderScore() {
 }
 
 function triagePanel() {
-    const panel = node("section", null, {id: "triage", class: "surface"});
-    panel.append(node("h3", "Scanner report ki jaanch"), learningBrief("TRIAGE"),
+    const panel = node("section", null, {id: "triage", class: "surface", tabindex: "-1"});
+    panel.append(link("← Level workspace", levelPath(levelFor("TRIAGE"))),
+        node("h2", "Scanner report ki jaanch"), learningBrief("TRIAGE"),
         node("p", "Yeh teen synthetic alerts hain. Har alert ke liye action aur apna reason likhein. Tool ka severity label akela release decision ke liye kaafi nahi."),
         consultingPanel("TRIAGE"));
     const form = node("form");
@@ -331,10 +327,7 @@ function triagePanel() {
         state.records.triage = await save("triage", {answers});
         feedback();
         renderOverview();
-        const next = nextTask();
-        if (waypoint(state.career.tasks.find(task => task.id === "TRIAGE")).kind === "done" && next) {
-            output.append(link("Agla qadam → " + next.task.title, taskPath(next.task)));
-        }
+
     });
     feedback();
     panel.append(form);
@@ -411,7 +404,7 @@ function renderReferenceMaterial() {
 function workbookPanel(task) {
     const [term, context, exercise] = state.workbooks[task.id];
     const panel = node("article", null, {id:task.id, class:"mission", tabindex:"-1"});
-    panel.append(link("← Mera safar", "#today"), node("p", "Likhi hui mashq · Manual review", {class:"path-eyebrow"}),
+    panel.append(link("← Level workspace", levelPath(levelFor(task.id))), node("p", "Likhi hui mashq · Manual review", {class:"path-eyebrow"}),
         node("h2", task.title), learningBrief(task.id), node("h3", term), node("p", context),
         node("h3", "Aap ka kaam"), node("p", exercise), detail("Kya jama karein?", task.evidence));
     const form = node("form");
@@ -426,8 +419,7 @@ function workbookPanel(task) {
         state.records["mission:" + task.id] = await save("mission", {mission:task.id, status, evidence:input.value});
         renderOverview();
         feedback.replaceChildren(node("p", status === "In progress" ? "Kaam save ho gaya." : "Jawab jama ho gaya. Is ki tasdeeq manual review se hogi."));
-        const next = nextTask();
-        if (status !== "In progress") feedback.append(link(next ? "Agla qadam · " + next.task.title : "Apna safar dekhein", next ? taskPath(next.task) : "#today"));
+
     }
     draft.onclick = () => action(draft, () => storeAnswer("In progress"));
     form.append(field, draft, node("button", "Review ke liye jama karein", {type:"submit"}), feedback);
@@ -438,41 +430,58 @@ function workbookPanel(task) {
 
 function showLocation() {
     const hash = location.hash.slice(1);
-    const lab = state.simulations.find(item => item.id === hash);
+    const taskLevel = levelFor(labIdFromHash(hash));
+    const locked = taskLevel && !levelUnlocked(taskLevel);
+    const workspace = state.training_levels.find(level => level.id === hash) || (locked ? taskLevel : null);
+    const lab = !locked && state.simulations.find(item => item.id === hash);
     const areaLink = state.career.areas.find(area => hash === "area-" + area.id);
-    const handoff = Object.hasOwn(state.handoffs, hash);
-    const workbook = state.workbooks?.[hash];
-    const active = workbook ? hash : state.missions.find(m => m.id === hash)?.id || (hash === "triage" ? "NP-102" : null);
+    const handoff = !locked && Object.hasOwn(state.handoffs, hash);
+    const triage = !locked && hash === "triage";
+    const active = !locked && (state.workbooks?.[hash] || state.missions.some(m => m.id === hash)) ? hash : null;
     const groups = {learn: "today", glossary: "roadmap", review: "evidence", archive: "evidence",
-        today: "today", tickets: "tickets", roadmap: "roadmap", evidence: "evidence", "career-role": "evidence"};
-    const section = lab || handoff || active || areaLink ? "tickets" : hash.startsWith("path-") ? "roadmap" : groups[hash] || "today";
-    for (const view of ["today", "roadmap", "tickets", "evidence"]) byId("view-" + view).hidden = view !== section;
+        today: "today", tickets: "tickets", roadmap: "roadmap", evidence: "evidence",
+        "career-role": "evidence", "career-diagnostic": "evidence"};
+    const section = workspace ? "level" : lab || handoff || triage || active || areaLink ? "tickets" :
+        hash.startsWith("path-") ? "roadmap" : groups[hash] || "today";
+    for (const view of ["today", "level", "roadmap", "tickets", "evidence"]) byId("view-" + view).hidden = view !== section;
     for (const mission of state.missions) byId(mission.id).hidden = mission.id !== active;
-    for (const id of Object.keys(state.workbooks || {})) byId(id).hidden = id !== active;
+    for (const id of Object.keys(state.workbooks)) byId(id).hidden = id !== active;
     byId("simulation").hidden = !lab;
     byId("handoff").hidden = !handoff;
-    if (section === "today") renderCareer();
-    if (active) selectedArea = areaFor(state.career.tasks.find(task => task.id === active)).id;
-    if (lab || handoff) selectedArea = areaFor(state.career.tasks.find(task => task.id === hash)).id;
+    byId("triage-workspace").hidden = !triage;
+    if (taskLevel && !locked) {
+        const id = labIdFromHash(hash);
+        selectedArea = areaFor(findTask(id)).id;
+        if (activeLevel() === taskLevel && !labEarned(id)) {
+            try { localStorage.setItem("novaops-level-position", id); } catch {}
+        }
+    }
+    if (section === "today") renderTrainingHome();
     if (areaLink) {
         selectedArea = areaLink.id;
         byId("lab-search").value = "";
     }
+    if (workspace) renderLevelWorkspace(workspace);
     if (hash === "tickets" || areaLink) renderLabDirectory();
-    byId("lab-index").hidden = Boolean(lab || handoff || active);
+    byId("lab-index").hidden = Boolean(lab || handoff || active || triage);
     if (lab) renderSimulation(lab);
     if (handoff) renderHandoff(hash);
-    const target = lab ? byId("simulation") : handoff ? byId("handoff") : byId(hash);
-    if (target?.tagName === "DETAILS") target.open = true;
-    if (hash.startsWith("path-") && target) target.closest("details").open = true;
-    for (const item of document.querySelectorAll("nav a[href^='#']")) {
-        if (item.hash === "#" + section) item.setAttribute("aria-current", "location");
-        else item.removeAttribute("aria-current");
+    renderLabCompletion();
+    const target = workspace ? byId("view-level") : lab ? byId("simulation") : handoff ? byId("handoff") : byId(hash);
+    byId("learn").hidden = hash !== "learn";
+    if (target?.tagName === "DETAILS") {
+        target.open = true;
+        if (hash === "career-diagnostic") target.parentElement.open = true;
     }
-    if (active === hash) byId(active).focus({preventScroll: true});
+    if (hash.startsWith("path-") && target) target.closest("details").open = true;
+    const home = document.querySelector("nav a[href='#today']");
+    if (section === "today") home.setAttribute("aria-current", "location");
+    else home.removeAttribute("aria-current");
+    if (workspace) target.querySelector("h1").focus({preventScroll: true});
+    else if (active || triage) target?.focus({preventScroll: true});
     if (hash === "career-role") byId("role-form").elements.role.focus({preventScroll: true});
-    if (target && !["today", "tickets", "roadmap", "evidence"].includes(hash)) target.scrollIntoView();
-    else window.scrollTo(0, 0);
+    if (workspace || !target || ["today", "tickets", "roadmap", "evidence"].includes(hash)) window.scrollTo(0, 0);
+    else target.scrollIntoView();
 }
 
 function init() {
@@ -484,6 +493,7 @@ function init() {
     for (const [term, meaning] of Object.entries(state.glossary)) byId("track-words").append(node("dt", term), node("dd", meaning));
     initCareerRole();
     initCareerDiagnostic();
+    byId("triage-workspace").append(triagePanel());
     renderOverview();
     renderReferenceMaterial();
     for (const m of state.missions) {

@@ -185,7 +185,6 @@ function buildHandoff(ticket) {
             submit(form, data => update("signoff", data, signoffError));
             actionPanel.append(form);
         } else if (progress.signoff) {
-            const next = nextTask()?.task;
             const accepted = progress.signoff.outcome === "accept";
             actionPanel.append(node("p", accepted ? "Aap ka local review handoff save ho gaya." : "Aap ki changes request save ho gayi.", {class: "result"}));
             if (!accepted) {
@@ -196,12 +195,11 @@ function buildHandoff(ticket) {
                 correction.append(note, node("button", "Local revision accept karein", {type: "submit", class: "primary-link"}), fail);
                 submit(correction, data => update("signoff", {...data, outcome: "accept"}, fail));
                 actionPanel.append(correction);
-            } else if (next) actionPanel.append(node("a", "Agla · " + next.title + " →", {href: taskPath(next), class: "primary-link"}));
-            else actionPanel.append(node("a", "Apna safar dekhein →", {href: "#today", class: "primary-link"}));
+            }
         }
     }
     columns.append(brief, notes, work, actionPanel);
-    root.replaceChildren(link("← Mera safar", "#today"), mast, learningBrief(ticket.id), columns);
+    root.replaceChildren(link("← Level workspace", levelPath(levelFor(ticket.id))), mast, learningBrief(ticket.id), columns);
 }
 
 async function renderHandoff(id, focus = false) {
@@ -217,6 +215,6 @@ async function renderHandoff(id, focus = false) {
         if (sequence !== reviewRequest || location.hash !== "#" + id) return;
         const retry = node("button", "Dobara kholein", {type: "button"});
         retry.addEventListener("click", () => renderHandoff(id, true));
-        root.replaceChildren(link("← Mera safar", "#today"), node("p", error.message, {role: "alert"}), retry);
+        root.replaceChildren(link("← Level workspace", levelPath(levelFor(id))), node("p", error.message, {role: "alert"}), retry);
     }
 }

@@ -32,3 +32,6 @@ Sample mein source/design review, developer ke sath fix aur repeatable pipeline 
 | AI-01, NP-402, NP-502, NP-601 | AI draft review, champion pilot aur portfolio. AI-01/NP-502 simulation hain, baqi evidence manual review maangta hai. |
 
 AppSec ke liye pehla portfolio package NP-201, NP-207 aur NP-208 se banayein. DevSecOps ke liye usi package mein NP-202 aur NP-309 ka release evidence jorein. Product Security ke liye NP-206 aur IR-07 add karein. Cloud-facing opening par NP-301 aur NP-204 ka evidence add karein. Mistral-style FDE ke liye NP-307/308 se eval aur NP-402 se customer acceptance ka design jorein.
+
+## Level training
+Mera Safar ab chaar sequential levels dikhata hai. Aaj ka starting task Level 1 ke andar NP-201 hai. Historical P0–P3 strategy aur role mapping ab bhi evidence view aur reference pages mein hai. Level badges local training milestones hain. Nayi lab mark karne ke liye saved evidence, aur lab ke mutabiq passed check ya acceptance handoff chahiye. Written evidence ke liye manual review label rehta hai.

@@ -285,7 +285,7 @@ body { display: grid; grid-template-columns: 14rem minmax(0,1fr); min-height: 10
 .topbar nav a { display: grid; gap: .04rem; padding: .55rem .72rem; border-left: .16rem solid transparent; }
 .topbar nav a[aria-current] { border-left-color: var(--lime); }
 .topbar nav small { color: #aab9d4; font-size: .73rem; font-weight: 500; }
-main { width: 100%; }
+main { width: 100%; margin-block: 0; }
 .workday #spotlight { background: radial-gradient(ellipse at 95% 10%, #242d38, transparent 68%), #1b222b; color: #d8e0eb; }
 .workday-eyebrow { color: var(--lime); }
 .workday-meta, .workday-summary { color: #c4d0e8; }
@@ -343,3 +343,132 @@ main { width: 100%; }
 .learning-brief > p, .learning-brief li > p { max-width: 78ch; }
 .learning-brief > ol { padding-inline-start: 1.55rem; }
 .learning-brief li { padding-inline-start: .25rem; margin-block: .75rem; }
+
+/* Level dashboard and workspaces */
+:root {
+    --level-cyan: #67d9eb;
+    --level-emerald: #62dca7;
+    --level-amber: #f1c783;
+    --level-purple: #c7b9f4;
+}
+
+.training-home, #view-level { max-width: 72rem; margin-inline: auto; }
+
+.level-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    border: 1px solid #344553;
+    border-radius: .95rem;
+    overflow: hidden;
+    background: #1b2630;
+}
+
+.level-intro, .rank-panel { padding: clamp(1.1rem, 3.5vw, 2rem); }
+.level-intro h1 { font-size: clamp(1.45rem, 2.8vw, 2.05rem); }
+.level-intro p { max-width: 54ch; }
+.level-intro .path-eyebrow, .level-difficulty { color: var(--level-cyan); }
+.level-next { margin-top: 1.25rem; color: #d2e4ef; }
+
+.rank-panel {
+    background: #202533;
+    border-inline-start: 1px solid #344553;
+}
+.rank-panel .path-eyebrow { color: var(--level-purple); }
+.rank-panel h2 { color: #e1d9fb; font-size: 1.12rem; }
+
+.level-cta, .level-cta:hover {
+    background: var(--level-cyan);
+    border-color: var(--level-cyan);
+    color: #11282d;
+    font-weight: 650;
+}
+.level-cta:hover { background: #9ae8f4; }
+.level-cta:disabled { opacity: .48; cursor: default; }
+
+.level-meter + .level-meter { margin-top: .95rem; }
+.level-meter-label { margin-bottom: .35rem; font-size: .88rem; }
+.level-meter progress {
+    display: block;
+    width: 100%;
+    height: .65rem;
+    accent-color: var(--level-emerald);
+}
+
+.level-roadmap {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 1rem 0;
+    padding: 0;
+    gap: .65rem;
+}
+.level-roadmap li {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .72rem;
+    background: #1a2028;
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+}
+.level-roadmap a {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: .55rem;
+    color: inherit;
+    text-decoration: none;
+}
+.level-roadmap a:hover strong { text-decoration: underline; }
+.level-roadmap small { display: block; color: var(--muted); }
+.level-roadmap [data-state="current"] { border-color: #478a98; }
+.level-dot {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: 0 0 auto;
+    border-radius: .4rem;
+    background: #2a333e;
+    color: #c7d2dd;
+    font: .86rem var(--mono);
+}
+[data-state="current"] .level-dot { background: #234652; color: var(--level-cyan); }
+[data-state="earned"] .level-dot { background: #3a342a; color: var(--level-amber); }
+.level-achievement { color: var(--level-amber); font-weight: 620; }
+
+.level-workspace-header { margin: .75rem 0 1.3rem; }
+.level-topic { margin-top: 1.15rem; }
+.level-topic h2 { font-size: 1.15rem; margin-bottom: .5rem; }
+.level-lab-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: .7rem;
+}
+.level-lab-row {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: .8rem;
+    padding: .75rem 1rem;
+}
+.level-lab-row + .level-lab-row { border-top: 1px solid var(--line); }
+.level-lab-row h3 { margin-bottom: .3rem; font-size: 1.03rem; }
+.level-lab-row h3 a { color: #d5e4ef; }
+.level-lab-row p { margin-bottom: 0; }
+.level-lab-row .path-status { flex-shrink: 0; }
+.level-difficulty { font: .78rem/1.55 var(--mono); }
+.lab-completion { margin-top: 1.2rem; border-color: #3a635d; }
+.lab-completion > a:last-child { display: block; margin-top: .75rem; }
+
+@media (max-width: 680px) {
+    .level-hero { grid-template-columns: 1fr; }
+    .rank-panel { border-inline-start: 0; border-top: 1px solid #344553; }
+    .level-roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .level-lab-row { flex-direction: column; gap: .45rem; }
+    .level-lab-row .path-status { align-self: start; }
+}

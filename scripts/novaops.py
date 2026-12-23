@@ -9,6 +9,7 @@ from scripts.academy import connect, now, overview as academy_overview
 from scripts.novaops_career import COMPETENCIES, RESOURCES, TRIAGE
 from scripts.novaops_content import GLOSSARY, MISSIONS, PLACEMENT, ROADMAP
 
+from scripts.novaops_levels import LEVELS, LEVEL_BY_TASK, completion_proof
 from scripts.novaops_journey import DIAGNOSTIC, OUTSIDE, SKILLS, STAGES
 from scripts.novaops_briefs import BRIEFS, FIRST_COMMANDS
 from scripts.novaops_workbooks import WORKBOOKS
@@ -29,9 +30,54 @@ def database():
     return db
 
 
+LEVEL_RECORD = "level-achievements"
+
+
+def learner_records(db):
+    return {row["key"]: json.loads(row["value"]) for row in db.execute("SELECT * FROM novaops")}
+
+
+def level_proof(task, records):
+    return completion_proof(task, records, handoffs=REVIEWS, simulations=CASES, checks=CHECKS, triage_count=len(TRIAGE))
+
+
+def initialize_levels(db, records):
+    # Called under a write transaction when the record is missing. Existing
+    # submissions keep their credit and newer work uses the completion button.
+    if LEVEL_RECORD not in records:
+        earned = {task: proof for task in LEVEL_BY_TASK if (proof := level_proof(task, records))}
+        db.execute("INSERT INTO novaops VALUES (?, ?)", (LEVEL_RECORD, json.dumps(earned)))
+        records[LEVEL_RECORD] = earned
+    return records[LEVEL_RECORD]
+
+
+def complete_level_task(task):
+    if task not in LEVEL_BY_TASK:
+        raise ValueError("Is level ki lab nahi mili")
+    with closing(database()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        records = learner_records(db)
+        earned = initialize_levels(db, records)
+        previous = LEVELS[:LEVEL_BY_TASK[task]]
+        if any(item not in earned for level in previous for item in level["tasks"]):
+            raise ValueError("Pichlay level ki tamam labs mukammal karein")
+        if task in earned:
+            return earned
+        proof = level_proof(task, records)
+        if not proof:
+            raise ValueError("Lab ka evidence jama karein aur zaroori check ya sign-off poora karein")
+        earned[task] = proof
+        db.execute("UPDATE novaops SET value=? WHERE key=?", (json.dumps(earned), LEVEL_RECORD))
+        return earned
+
+
 def overview():
-    with closing(database()) as db:
-        records = {row["key"]: json.loads(row["value"]) for row in db.execute("SELECT * FROM novaops")}
+    with closing(database()) as db, db:
+        records = learner_records(db)
+        if LEVEL_RECORD not in records:
+            db.execute("BEGIN IMMEDIATE")
+            records = learner_records(db)
+            initialize_levels(db, records)
     career = career_catalog(IDS | set(CASES) | set(REVIEWS) | {"TRIAGE"})
     topics = {item["id"]: item["topic"] for item in ROADMAP}
     roadmap = [
@@ -46,7 +92,7 @@ def overview():
         "competencies": COMPETENCIES, "resources": RESOURCES,
         "triage": [{key: row[key] for key in ("id", "title", "source", "signal")} for row in TRIAGE],
         "academy": academy_overview(), "simulations": public_cases(),
-        "career": career,
+        "career": career, "training_levels": LEVELS,
         "journey": {"stages": STAGES, "outside": OUTSIDE, "skills": SKILLS,
                     "diagnostic": [{"prompt": row[2], "choices": row[3]} for row in DIAGNOSTIC]},
         "handoffs": review_public(),
@@ -166,6 +212,8 @@ def save_review(review_id, body):
 
 
 def save(action, body):
+    if action == "level-complete":
+        return complete_level_task(field(body, "mission", 20))
     if action == "handoff":
         return save_review(field(body, "case", 20), body)
     if action == "simulation":

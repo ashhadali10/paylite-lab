@@ -1,5 +1,8 @@
 import json
 import shutil
+from contextlib import closing
+
+import pytest
 from http.client import HTTPConnection
 from pathlib import Path
 from threading import Thread
@@ -44,7 +47,7 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         assert status == 200
         nav = page.split(b"<nav ", 1)[1].split(b"</nav>", 1)[0]
         assert nav.count(b"<a ") == 1 and b'href="#today"' in nav
-        assert b'id="track-levels"' in page
+        assert b'id="view-level"' in page and b'id="lab-completion"' in page
         for anchor in (b"today", b"tickets", b"roadmap", b"evidence"):
             assert b'id="' + anchor + b'"' in page
         assert call("/")[1] == page
@@ -253,6 +256,11 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         assert [stage["id"] for stage in journey["stages"]] == ["P0", "P1", "P2", "P3"]
         assigned = [item for stage in journey["stages"] for item in stage["tasks"]] + journey["outside"]
         assert sorted(assigned) == sorted(task_ids)
+        assert sorted(item for level in state["training_levels"] for item in level["tasks"]) == sorted(task_ids)
+        earned = state["records"]["level-achievements"]
+        assert earned["NP-201"] == "checked" and earned["NP-101"] == "manual"
+        assert earned["REL-12"] == "checked"  # Successful historical run.
+        assert "SYS-101" not in earned  # A draft stays a draft.
         assert all(set(question) == {"prompt", "choices"} for question in journey["diagnostic"])
         assert call("career-diagnostic", {"answers": [False, 2, 0]})[0] == 400
         result = call("career-diagnostic", {"answers": [0, 2, 0]})[1]
@@ -315,3 +323,39 @@ def test_cloud_check_scopes_exact_synthetic_resource(tmp_path, monkeypatch):
     policy["Statement"].append({"Effect": "Allow", "Action": "s3:*", "Resource": "*"})
     path.write_text(json.dumps(policy))
     assert not novaops.verify("NP-103")["passed"]
+
+
+def test_level_unlock_requires_all_labs_and_persists(tmp_path, monkeypatch):
+    monkeypatch.setattr(academy, "DB", tmp_path / "learner.sqlite3")
+    state = novaops.overview()
+    levels = state["training_levels"]
+    assert state["records"]["level-achievements"] == {}
+    with pytest.raises(ValueError, match="evidence"):
+        novaops.save("level-complete", {"mission": "SYS-101"})
+
+    def submit(task):
+        novaops.save("mission", {"mission": task, "status": "Manual review required",
+                                 "evidence": "Local evidence for manual review."})
+
+    def store_records(values):
+        with closing(novaops.database()) as db, db:
+            db.executemany("INSERT OR REPLACE INTO novaops VALUES (?, ?)",
+                           [(key, json.dumps(value)) for key, value in values.items()])
+
+    submit("NP-207")
+    with pytest.raises(ValueError, match="Pichlay level"):
+        novaops.save("level-complete", {"mission": "NP-207"})
+
+    submit("SYS-101")
+    assert novaops.save("level-complete", {"mission": "SYS-101"}) == {"SYS-101": "manual"}
+    assert novaops.save("level-complete", {"mission": "SYS-101"}) == {"SYS-101": "manual"}
+
+    store_records({"level-achievements": {id: "checked" for id in levels[0]["tasks"] if id != "NP-103"}})
+    submit("NP-103")
+    with pytest.raises(ValueError, match="evidence"):
+        novaops.save("level-complete", {"mission": "NP-103"})
+    store_records({"check:NP-103": {"passed": True}})
+    earned = novaops.save("level-complete", {"mission": "NP-103"})
+    assert set(earned) == set(levels[0]["tasks"])
+    assert novaops.save("level-complete", {"mission": "NP-207"})["NP-207"] == "manual"
+    assert novaops.overview()["records"]["level-achievements"]["NP-207"] == "manual"

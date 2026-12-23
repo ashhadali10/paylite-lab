@@ -248,6 +248,19 @@ def test_learner_flow_over_http(tmp_path, monkeypatch):
         state = call("/api/novaops")[1]
         task_ids = [task["id"] for task in career["tasks"]]
         assert len(task_ids) == len(set(task_ids))
+        journey = state["journey"]
+        assert journey["stages"][0]["tasks"][0] == "NP-201"
+        assert [stage["id"] for stage in journey["stages"]] == ["P0", "P1", "P2", "P3"]
+        assigned = [item for stage in journey["stages"] for item in stage["tasks"]] + journey["outside"]
+        assert sorted(assigned) == sorted(task_ids)
+        assert all(set(question) == {"prompt", "choices"} for question in journey["diagnostic"])
+        assert call("career-diagnostic", {"answers": [False, 2, 0]})[0] == 400
+        result = call("career-diagnostic", {"answers": [0, 2, 0]})[1]
+        assert [row["passed"] for row in result["results"]] == [False, True, True]
+        assert result["results"][0]["review"] == "NP-101"
+        assert call("career-priorities", {"tasks": ["NP-201"]})[0] == 400
+        assert call("career-priorities", {"tasks": ["NP-308"]})[1]["tasks"] == ["NP-308"]
+        state = call("/api/novaops")[1]
         assert set(state["briefs"]) == set(task_ids)
         assert all(len(brief) == 7 and all(brief) for brief in state["briefs"].values())
         assert state["first_commands"]["SYS-101"][0] == "ls -l app/app.py"

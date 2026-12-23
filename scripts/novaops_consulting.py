@@ -83,6 +83,8 @@ MODULES = {
         'Matrix mein 1 allow aur 3 deny expected hain. Source citation, verified test output aur aik regression case jama karein.',
         'Interview mein input, control decision, output aur aik limitation ko apne evidence se explain karein.',
     ),
+    "NP-208": (("architecture", "testing"), "Client ki UI aur API change ko security acceptance criteria mein badlein.",
+               "Decision matrix, local test report aur frontend/backend owners ka handoff.", "Source observation, test prediction aur observed output alag pesh karein."),
     'NP-306': (
         ('testing', 'architecture'),
         'Endpoint, network aur cloud signals se incident timeline aur alert quality measure karein.',

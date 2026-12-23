@@ -62,7 +62,7 @@ function renderOverview() {
     renderSimulationCards();
     const portfolio = byId("portfolio");
     portfolio.replaceChildren();
-    for (const m of state.missions) {
+    for (const m of [...state.missions, ...state.career.tasks.filter(task => state.workbooks?.[task.id])]) {
         const work = record("mission", m.id);
         const checked = record("check", m.id);
         if (!work.note && !work.evidence && !checked.at) continue;
@@ -141,6 +141,15 @@ function learningBrief(id) {
         node("h3", "Maqsad"), node("p", task.task),
         node("h3", "Shuru karne se pehle"), node("p", prerequisite),
         background);
+    if (task.requires.length) {
+        const reviews = node("p", "Pichlay kaam ke references · ", {class: "meta"});
+        task.requires.forEach((id, index) => {
+            if (index) reviews.append(" · ");
+            const prerequisite = findTask(id);
+            reviews.append(link(prerequisite.title, taskPath(prerequisite)));
+        });
+        panel.append(reviews);
+    }
     const steps = node("ol");
     const step = node("li");
     step.append(node("strong", "Pehla kaam"), node("p", first));
@@ -442,10 +451,6 @@ function showLocation() {
     for (const id of Object.keys(state.workbooks || {})) byId(id).hidden = id !== active;
     byId("simulation").hidden = !lab;
     byId("handoff").hidden = !handoff;
-    const position = hash === "triage" ? "TRIAGE" : hash;
-    if (active || lab || handoff) {
-        try { localStorage.setItem("novaops-track-position", position); } catch {}
-    }
     if (section === "today") renderCareer();
     if (active) selectedArea = areaFor(state.career.tasks.find(task => task.id === active)).id;
     if (lab || handoff) selectedArea = areaFor(state.career.tasks.find(task => task.id === hash)).id;
@@ -478,6 +483,7 @@ function init() {
     });
     for (const [term, meaning] of Object.entries(state.glossary)) byId("track-words").append(node("dt", term), node("dd", meaning));
     initCareerRole();
+    initCareerDiagnostic();
     renderOverview();
     renderReferenceMaterial();
     for (const m of state.missions) {

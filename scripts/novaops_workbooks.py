@@ -22,6 +22,14 @@ WORKBOOKS = {
         'Receipt service ka Python handler, response serializer aur worker trust boundary review mein hain. AI ka patch draft sirf reviewer ki madad ke liye hai.',
         '1) JSON inspect karein. 2) Apni working directory mein np-207_review.py likhein. Input path sys.argv[1] se lein aur json.load se parhein. Local app/app.py aur tests/test_app.py parhein. Receipt handler ya available route ka exact reference dein. Case matrix ko local test mein convert karein. Expected result dataset se lein aur observed result apni reviewed policy ya actual existing test se. Jo route local build mein nahi hai us ka result design-only mark karein. 3) python3 np-207_review.py lab/novaops/assurance/np-207.json chalayein. Case ID aur result stdout par print karein. Matrix mein 1 allow aur 3 deny expected hain. Source citation, verified test output aur aik regression case jama karein. 4) Approved response fields ki allowlist aur deny-by-default authorization ka review karein. Java, Node.js, PHP aur Go services ke liye usi contract mein identity check, data access aur serializer ki jagah reviewer se confirm karwayen. Generated review claim ke saath line citation aur reviewer decision dein.',
     ),
+    "NP-208": (
+        "Frontend aur backend acceptance", "NovaPay ka client support console React/Vue ya doosri UI se receipt request bhejta hai. Backend implementation Python, Java/Spring ya C# mein ho sakti hai. Product owner ko aik hi security contract chahiye.",
+        "Repo root se .venv/bin/python -m pytest -q tests/test_app.py chalayein. -q mukhtasar output deta hai. Selected tests ka naam dekhne ke liye --collect-only add karein. Passing tests ke scope ko app/app.py aur tests/test_app.py se cite karein. "
+        "Pehla ishara. UI aur verified server identity ke responsibilities alag mark karein. Doosra ishara. Membership lookup unavailable ho to expected policy decision likhein. "
+        "Chaar acceptance IDs ke liye fixture expected result aur actual test evidence trace karein. Missing coverage ke liye local regression test ya clear test draft likhein. Browser output ko assumed likhein jab UI variant repo mein maujood na ho. "
+        "Frontend, API aur test owner ko alag actions dein. Manual checklist mein session boundary, tenant check, dependency failure aur response fields check karein. Reflection mein poochein ke AI draft ke kis claim ko reviewer ko dobara verify karna para. "
+        "Sirf local tests chalayein. Fix draft ko local working copy mein rakhein aur scratch files sirf apni banayi hui hon to hata dein. Andaza 45–75 minute.",
+    ),
     'NP-306': (
         'SOC telemetry aur AI triage ka evidence replay',
         'SOC ne Sysmon process, Suricata network, Azure audit aur Microsoft 365 audit ke fields normalize kar ke sample diya. AI draft ke claims isi timeline se confirm honge.',

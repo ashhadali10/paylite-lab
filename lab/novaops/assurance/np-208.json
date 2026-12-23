@@ -1,0 +1,15 @@
+{
+  "change": "Receipt access review for the NovaPay support console",
+  "controls": {
+    "caller_identity": "verified server session",
+    "membership": "authoritative tenant membership",
+    "browser": "presentation and navigation",
+    "response_fields": ["receipt_id", "total_minor", "currency"]
+  },
+  "acceptance": [
+    {"id": "RECEIPT-1", "description": "Verified caller with current membership", "expected": "allow"},
+    {"id": "RECEIPT-2", "description": "Caller without current membership", "expected": "deny"},
+    {"id": "RECEIPT-3", "description": "Membership lookup unavailable", "expected": "deny"},
+    {"id": "RECEIPT-4", "description": "Allowed response contains approved fields only", "expected": "allowlist"}
+  ]
+}

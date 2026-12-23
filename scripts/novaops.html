@@ -15,14 +15,33 @@
 <header class="topbar">
 <a class="brand" href="#today"><span class="brand-mark" aria-hidden="true">N</span><span><strong>Northstar Security</strong><small>NovaPay Global</small></span></a>
 <nav aria-label="Asal navigation">
-<a href="#today"><span>Mera safar</span><small>Junior se professional tak</small></a>
+<a href="#today"><span>Mera safar</span><small>AppSec aur DevSecOps</small></a>
 </nav>
 </header>
 <main id="main" tabindex="-1">
 <p id="message" role="status" aria-live="polite">Workspace khul raha hai…</p>
 <div id="view-today">
 <section id="today" class="workday"><div id="spotlight"></div><aside id="plan" aria-label="Aaj ka learning plan"></aside></section>
-<section id="track-levels" aria-label="Safar ke levels"></section>
+<details class="surface" id="career-diagnostic">
+<summary>5 minute ka diagnostic · apna starting point check karein</summary>
+<form id="career-diagnostic-form"><div id="career-questions"></div><button>Jawab check aur save karein</button></form>
+<div id="career-diagnostic-result" role="status"></div>
+</details>
+<section id="track-levels" aria-label="Safar ki priorities"></section>
+<details class="surface"><summary>Later / Optional aur role ke mutabiq practice</summary>
+<label>Optional labs dhoondhein <input type="search" id="optional-search" placeholder="Misal · RAG ya Azure"></label>
+<div id="optional-tasks"></div>
+<details><summary>Vacancy ke mutabiq kis evidence par focus karein?</summary>
+<ul>
+<li>AppSec ya Henkel-style role · <a href="#NP-201">PR review</a>, <a href="#NP-208">secure design acceptance</a> aur <a href="#NP-502">Security Champions</a>.</li>
+<li>DevSecOps · <a href="#NP-202">CI gate</a>, <a href="#NP-309">SBOM aur provenance</a> aur <a href="#NP-204">workload controls</a>.</li>
+<li>Product Security · <a href="#NP-206">disclosure</a>, <a href="#IR-07">incident handoff</a> aur <a href="#NP-303">customer evidence</a>.</li>
+<li>Cloud Security · <a href="#NP-103">IAM</a>, <a href="#NP-301">Terraform guardrails</a> aur <a href="#NP-302">Azure design</a>.</li>
+<li>Mistral-style Applied AI · <a href="#NP-307">agent approval</a>, <a href="#NP-308">RAG eval</a> aur <a href="#NP-402">client sign-off</a>.</li>
+</ul>
+</details>
+<a href="#tickets">Tamam labs ka catalog</a>
+</details>
 <details class="surface"><summary>Technical alfaaz ka matlab</summary><dl id="track-words"></dl></details>
 <div hidden id="home-utilities" class="quick-links" aria-label="Parhai ke shortcuts"></div>
 <section hidden id="home-practice" aria-label="Seedha practice kholein"></section>
@@ -57,7 +76,7 @@
 <section id="evidence"><div class="section-head"><h2>Meri Taraqqi</h2>
 <form id="role-form"><label id="career-role">Mera job role <select name="role"></select></label><button>Role save karein</button></form></div>
 <p class="meta" id="role-saved" role="status"></p>
-<div id="role-progress"></div>
+<div id="journey-progress"></div><div id="role-progress"></div>
 <details><summary>Practice ke notes aur reports</summary><div id="lab-portfolio"></div><div id="portfolio"></div></details>
 <details><summary>Job skills ki tafseel</summary><div id="skills"></div></details>
 <details id="review"><summary>Yaad-dasht ki mashq</summary><div id="cards"></div></details>

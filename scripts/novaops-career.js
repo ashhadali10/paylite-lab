@@ -56,25 +56,21 @@ function waypoint(task) {
     return {kind: "ready", label: "Shuru karein"};
 }
 
-function trackTasks() {
-    return state.career.levels.flatMap(level => {
-        const items = state.career.tasks.filter(task => task.level === level.id &&
-            (task.available || state.workbooks?.[task.id]));
-        // Linux permissions introduce the source review; the portfolio closes the track.
-        const rank = task => task.id === "SYS-101" ? -1 : task.id === "NP-601" ? 1 : 0;
-        return items.sort((a, b) => rank(a) - rank(b));
-    });
+const findTask = id => state.career.tasks.find(task => task.id === id);
+
+function priorityQueue() {
+    const diagnostic = record("career-diagnostic").results || [];
+    const core = state.journey.stages.slice(0, 2).flatMap(stage => stage.tasks);
+    const chosen = record("career-priorities").tasks || [];
+    const ids = [...core, ...chosen].flatMap(id => [
+        ...diagnostic.filter(result => !result.passed && result.before === id).map(result => result.review), id
+    ]);
+    return [...new Set(ids)].map(findTask);
 }
 
 function nextTask() {
-    const tasks = trackTasks();
-    let bookmark;
-    try { bookmark = localStorage.getItem("novaops-track-position"); } catch {}
-    const pending = tasks.filter(task => waypoint(task).kind !== "done");
-    const target = pending.find(task => task.id === bookmark) ||
-        pending.find(task => ["review", "active"].includes(waypoint(task).kind)) || pending[0];
-    return target && {task: target, target};
-
+    const task = priorityQueue().find(task => waypoint(task).kind !== "done");
+    return task && {task, target: task};
 }
 
 function taskState(task, label) {
@@ -87,7 +83,7 @@ function taskRow(task, index, current = false) {
     if (current) row.dataset.current = "true";
     const body = node("div");
     const heading = node("h3");
-    heading.append(task.available ? link(task.title, taskPath(task)) : task.title);
+    heading.append(waypoint(task).kind !== "planned" ? link(task.title, taskPath(task)) : task.title);
     body.append(node("p", `Qadam ${index + 1} · ${areaFor(task).title.replace(" Labs", "")}`, {class: "path-eyebrow"}),
         heading, node("p", task.task), node("p", "Evidence · " + task.evidence, {class: "meta"}));
     if (task.requires.length) {
@@ -99,7 +95,7 @@ function taskRow(task, index, current = false) {
         });
         body.append(req);
     }
-    if (!task.available) {
+    if (waypoint(task).kind === "planned") {
         const panel = consultingPanel(task.id);
         panel.open = false;
         body.append(panel);
@@ -176,7 +172,7 @@ function renderRoleProgress(next) {
     const summary = byId("role-progress");
     const tasks = state.career.tasks;
     const focusTasks = tasks.filter(task => areas.some(area => area.id === task.area));
-    const ready = focusTasks.filter(task => task.available);
+    const ready = focusTasks.filter(task => waypoint(task).kind !== "planned");
     const done = ready.filter(task => waypoint(task).kind === "done");
     const totals = node("div", null, {class: "role-metrics"});
     for (const [value, title] of [[done.length + " / " + ready.length, "Available qadamon ka evidence / check"], [focusTasks.length - ready.length, "Mansoobay mein"]]) {
@@ -202,7 +198,7 @@ function renderRoleProgress(next) {
     for (const area of areas) {
         const assigned = focusTasks.filter(task => task.area === area.id);
         const evidence = assigned.filter(task => waypoint(task).kind === "done");
-        const active = assigned.find(task => task.available && waypoint(task).kind !== "done");
+        const active = assigned.find(task => !["planned", "done"].includes(waypoint(task).kind));
         const block = node("div", null, {class: "role-area"});
         const status = evidence.length ? `${evidence.length} qadam · Evidence ya check mil gaya` :
             active ? "Practice baqi" : "Lab mansoobay mein";
@@ -291,38 +287,136 @@ function initCareerRole() {
     });
 }
 
+function journeyList(tasks, allowPriority = false) {
+    const list = node("ol");
+    for (const task of tasks) {
+        const row = node("li");
+        row.append(link(task.title, taskPath(task)), " · " + waypoint(task).label);
+        if (allowPriority) {
+            const current = record("career-priorities").tasks || [];
+            const chosen = current.includes(task.id);
+            const button = node("button", chosen ? "Tarjeeh hata dein" : "Safar mein shamil karein", {type: "button"});
+            button.addEventListener("click", () => action(button, async () => {
+                state.records["career-priorities"] = await save("career-priorities", {
+                    tasks: chosen ? current.filter(id => id !== task.id) : [...current, task.id]
+                });
+                renderCareer();
+                byId("optional-search").focus();
+            }));
+            row.append(" ", button);
+        }
+        list.append(row);
+    }
+    return list;
+}
+
+function renderOptionalTasks() {
+    const output = byId("optional-tasks");
+    const query = byId("optional-search").value.trim().toLowerCase();
+    output.replaceChildren();
+    for (const stage of state.journey.stages.slice(2)) {
+        const tasks = stage.tasks.map(findTask).filter(task =>
+            [task.id, task.title, task.task, areaFor(task).title, areaFor(task).topics].join(" ").toLowerCase().includes(query));
+        output.append(node("h3", stage.id + " · " + stage.title), node("p", stage.why),
+            node("p", "Andaza · " + stage.effort, {class:"meta"}), node("p", stage.outcome));
+        output.append(tasks.length ? journeyList(tasks, true) : node("p", "Koi match nahi mila."));
+    }
+    const outside = state.journey.outside.map(findTask);
+    output.append(node("h3", "Maujooda goals se bahar"),
+        outside.length ? journeyList(outside) : node("p", "Maujooda labs mein se har aik kisi core ya related skill ko support karti hai."));
+}
+
+function initCareerDiagnostic() {
+    const form = byId("career-diagnostic-form");
+    const fields = byId("career-questions");
+    function feedback() {
+        const output = byId("career-diagnostic-result");
+        const saved = record("career-diagnostic");
+        if (!saved.results) return;
+        output.replaceChildren(node("p", "Scenario ke faislay · " + saved.results.filter(result => result.passed).length +
+            "/" + saved.results.length + ". Hands-on evidence lab mein jama hoga."));
+        for (const result of saved.results) {
+            const line = node("p", result.feedback);
+            if (!result.passed) line.append(" Review · ", link(findTask(result.review).title, taskPath(findTask(result.review))));
+            output.append(line);
+        }
+    }
+    state.journey.diagnostic.forEach(({prompt, choices}, index) => {
+        const group = node("fieldset");
+        group.append(node("legend", prompt));
+        choices.forEach((choice, i) => {
+            const label = node("label");
+            const input = node("input", null, {type:"radio", name:"scenario-" + index, value:i, required:""});
+            input.checked = record("career-diagnostic").answers?.[index] === i;
+            label.append(input, " " + choice);
+            group.append(label);
+        });
+        fields.append(group);
+    });
+    submit(form, async data => {
+        state.records["career-diagnostic"] = await save("career-diagnostic", {
+            answers: state.journey.diagnostic.map((_, i) => Number(data["scenario-" + i]))
+        });
+        feedback();
+        renderCareer();
+    });
+    feedback();
+    byId("optional-search").addEventListener("input", renderOptionalTasks);
+}
+
+function renderJourneyProgress(next) {
+    const output = byId("journey-progress");
+    output.replaceChildren();
+    for (const [topic, depth, roles, guidance, ids] of state.journey.skills) {
+        const tasks = ids.map(findTask);
+        const done = tasks.filter(task => waypoint(task).kind === "done").length;
+        const panel = detail(topic + " · " + done + "/" + tasks.length + " evidence qadmon par", guidance);
+        panel.append(node("p", depth + " · " + roles, {class:"meta"}), journeyList(tasks));
+        output.append(panel);
+    }
+    if (next) output.append(node("p", "Agla milestone · "), link(next.task.title, taskPath(next.task)));
+}
+
 function renderCareer() {
     const next = nextTask();
-    const tasks = trackTasks();
-    const done = tasks.filter(task => waypoint(task).kind === "done").length;
+    const queue = priorityQueue();
+    const done = queue.filter(task => waypoint(task).kind === "done").length;
     const hero = byId("spotlight");
-    const levelList = byId("track-levels");
-    levelList.replaceChildren();
+    const levels = byId("track-levels");
+    const plan = byId("plan");
     hero.replaceChildren();
-    state.career.levels.forEach((level, index) => {
-        const items = tasks.filter(task => task.level === level.id);
-        const count = items.filter(task => waypoint(task).kind === "done").length;
-        const current = next && items.includes(next.task);
-        const heading = "Level " + (index + 1) + " · " + level.title;
-        const group = node("details", null, {class: "surface"});
-        group.append(node("summary", heading + " · " + count + "/" + items.length));
-        const list = node("ol");
-        for (const task of items) {
-            const row = node("li");
-            row.append(link(task.title, taskPath(task)), " · " + waypoint(task).label);
-            list.append(row);
-        }
-        group.append(list);
-        levelList.append(group);
-        if (current) hero.append(node("p", heading + " · Qadam " + (items.indexOf(next.task) + 1), {class:"workday-eyebrow"}),
+    levels.replaceChildren();
+    for (const stage of state.journey.stages.slice(0, 2)) {
+        const reviewIds = (record("career-diagnostic").results || [])
+            .filter(result => !result.passed && stage.tasks.includes(result.before)).map(result => result.review);
+        const items = queue.filter(task => stage.tasks.includes(task.id) || reviewIds.includes(task.id));
+        const group = detail(stage.id + " · " + stage.title, stage.why);
+        group.classList.add("surface");
+        group.append(node("p", "Andaza · " + stage.effort, {class:"meta"}), node("p", stage.outcome), journeyList(items));
+        levels.append(group);
+    }
+    const chosen = (record("career-priorities").tasks || []).map(findTask);
+    if (chosen.length) {
+        const extra = detail("Aap ke chunay huay optional qadam", "Yeh core stages ke baad aayenge.");
+        extra.classList.add("surface");
+        extra.append(journeyList(chosen));
+        levels.append(extra);
+    }
+    plan.replaceChildren(node("h2", "Aap ka safar"), node("p", done + " / " + queue.length + " evidence qadam"),
+        node("progress", "", {value:done, max:queue.length, "aria-label":"Jama shuda evidence qadam"}));
+    if (next) {
+        const stage = state.journey.stages.find(item => item.tasks.includes(next.task.id));
+        hero.append(node("p", stage && ["P0", "P1"].includes(stage.id) ? stage.id + " · " + stage.title : "Aap ki practice", {class:"workday-eyebrow"}),
             node("h1", next.task.title), node("p", next.task.task, {class:"workday-summary"}),
-            node("a", done || waypoint(next.task).kind !== "ready" ? "Yahin se jaari rakhein →" : "Yahan se shuru karein →",
-                {href:taskPath(next.task), class:"primary-link"}));
-    });
-    if (!next) hero.append(node("h1", "Safar mukammal!"), node("p", "Neeche har level se apna kaam dobara dekh sakte hain."));
-    byId("plan").replaceChildren(node("h2","Aap ka safar"), node("p", done + " / " + tasks.length + " qadam poore"),
-        node("progress", "", {value:done, max:tasks.length, "aria-label":"Mukammal qadam"}),
-        node("p","Har qadam mein kaam samjhein, mashq karein aur apna evidence save karein. Phir agla qadam yahin milega."));
+            node("a", waypoint(next.task).kind === "ready" ? "Yahan se shuru karein →" : "Yahin se jaari rakhein →", {href:taskPath(next.task), class:"primary-link"}));
+        const following = queue.find(task => task !== next.task && waypoint(task).kind !== "done");
+        if (following) plan.append(node("p", "Is ke baad · "), link(following.title, taskPath(following)));
+    } else hero.append(node("h1", "Recommended safar mukammal"), node("p", "Apna evidence review karein ya aik specialization chunain."));
+    const evidence = node("p");
+    evidence.append(link("Meri taraqqi aur evidence →", "#evidence"));
+    plan.append(evidence);
+    renderOptionalTasks();
+    renderJourneyProgress(next);
     renderCareerRoadmap(next);
     renderLabDirectory();
     renderRoleProgress(next);

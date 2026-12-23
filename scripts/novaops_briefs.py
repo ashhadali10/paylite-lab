@@ -229,6 +229,14 @@ BRIEFS = {
         'Fixtures ko baseline rakhein. Apni Python script mein input validate karein, har result ke sath case ID print karein aur aik missing-field case add karein.',
         'Matrix mein 1 allow aur 3 deny expected hain. Source citation, verified test output aur aik regression case jama karein.',
     ),
+    "NP-208": (
+        "Application Security Engineer · Client delivery", "Local repo, Python 3, Flask aur pytest in .venv. NP-201 ya NP-207 ka saved review.",
+        "Receipt finding se source reference uthayein. Ab client feature ke liye criteria likhein jo backend aur frontend dono teams test kar sakein.",
+        "Secure by Design mein acceptance criteria feature ke sath tay hotay hain. Zero Trust ka practical outcome yahan har request par server-side identity aur membership check hai.",
+        "Local acceptance fixture ko neeche command se parhein. Verified session, tenant membership aur response allowlist alag rows mein likhein.",
+        "Local source aur tests ka observed scope dekhein. Apne acceptance checks mein owner, main test aur evidence cite karein. AI draft use karein to har claim ko source se verify karein.",
+        "Chaar rows ki matrix, test output aur reviewer ki approval boundary jama karein. Shak ho to note karein ke kaunsa test abhi likhna baqi hai.",
+    ),
     'NP-306': (
         'Detection Engineer',
         'Local PayLite repo, terminal aur Python 3. Is mashq ke input synthetic JSON files hain.',
@@ -269,6 +277,7 @@ BRIEFS = {
 
 # Command, meaning and what to look for. Commands only inspect local files.
 FIRST_COMMANDS = {
+    "NP-208": ("python3 -m json.tool lab/novaops/assurance/np-208.json", "JSON ko read-only format mein print karta hai. Output mein controls aur chaar acceptance IDs check karein. Parse success criteria ke behavior ki tasdeeq nahi karta."),
     "SYS-101": ("ls -l app/app.py", "-l detailed listing dikhata hai. Pehli column mode hai. Us ke baad link count, owner aur group hotay hain. File mein koi tabdeeli nahi hoti."),
     "NP-101": ("git rev-parse --show-toplevel", "--show-toplevel repo ka root path print karta hai. Agar Git error de to terminal ka folder check karein."),
     "NP-102": ("python3 -m json.tool lab/novaops/review-permissions.json", "json.tool formatted JSON print karta hai. Syntax error par line aur column dekhein. Output mein contents ke grant ko note karein."),

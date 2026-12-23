@@ -9,6 +9,7 @@ from scripts.academy import connect, now, overview as academy_overview
 from scripts.novaops_career import COMPETENCIES, RESOURCES, TRIAGE
 from scripts.novaops_content import GLOSSARY, MISSIONS, PLACEMENT, ROADMAP
 
+from scripts.novaops_journey import DIAGNOSTIC, OUTSIDE, SKILLS, STAGES
 from scripts.novaops_briefs import BRIEFS, FIRST_COMMANDS
 from scripts.novaops_workbooks import WORKBOOKS
 from scripts.novaops_lessons import LESSONS
@@ -46,6 +47,8 @@ def overview():
         "triage": [{key: row[key] for key in ("id", "title", "source", "signal")} for row in TRIAGE],
         "academy": academy_overview(), "simulations": public_cases(),
         "career": career,
+        "journey": {"stages": STAGES, "outside": OUTSIDE, "skills": SKILLS,
+                    "diagnostic": [{"prompt": row[2], "choices": row[3]} for row in DIAGNOSTIC]},
         "handoffs": review_public(),
     }
 
@@ -207,6 +210,22 @@ def save(action, body):
         if type(minutes) is not int or not 5 <= minutes <= 180 or type(days) is not int or not 1 <= days <= 7 or mode not in {"short", "deep"}:
             raise ValueError("5–180 minute, 1–7 din aur parhne ka mode select karein")
         value = {"minutes": minutes, "days": days, "mode": mode, "goal": field(body, "goal", 1000)}
+    elif action == "career-priorities":
+        tasks = body.get("tasks")
+        optional = {task for stage in STAGES[2:] for task in stage["tasks"]} | set(OUTSIDE)
+        if (not isinstance(tasks, list) or any(not isinstance(task, str) or task not in optional for task in tasks)
+                or len(tasks) != len(set(tasks))):
+            raise ValueError("Optional list se alag alag qadam select karein")
+        value = {"tasks": tasks}
+    elif action == "career-diagnostic":
+        answers = body.get("answers")
+        if (not isinstance(answers, list) or len(answers) != len(DIAGNOSTIC)
+                or any(type(answer) is not int or not 0 <= answer < len(row[3])
+                       for row, answer in zip(DIAGNOSTIC, answers))):
+            raise ValueError("Har scenario ka jawab dein")
+        results = [{"before": row[0], "review": row[1], "passed": answer == row[4], "feedback": row[5]}
+                   for row, answer in zip(DIAGNOSTIC, answers)]
+        value = {"answers": answers, "results": results}
     elif action == "placement":
         answers = body.get("answers")
         if not isinstance(answers, list) or len(answers) != len(PLACEMENT) or any(type(n) is not int or not 0 <= n < 3 for n in answers):
